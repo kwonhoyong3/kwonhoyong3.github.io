@@ -52,6 +52,7 @@
   year: 2025
   thumbnail: media/thumbs/dctta.png
   repo: DCTTA
+  external: https://dctta-iccv25.github.io/
   links:
     paper: https://openaccess.thecvf.com/content/ICCV2025/papers/Kim_DC-TTA_Divide-and-Conquer_Framework_for_Test-Time_Adaptation_of_Interactive_Segmentation_ICCV_2025_paper.pdf
     supp: https://openaccess.thecvf.com/content/ICCV2025/supplemental/Kim_DC-TTA_Divide-and-Conquer_Framework_ICCV_2025_supplemental.zip
