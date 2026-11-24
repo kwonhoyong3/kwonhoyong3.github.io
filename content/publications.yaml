@@ -78,6 +78,7 @@
   year: 2024
   thumbnail: media/thumbs/dig.png
   repo: DiG
+  external: https://dig-eccv24.github.io/
   links:
     paper: https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06482.pdf
     supp: https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06482-supp.pdf
@@ -90,6 +91,7 @@
   year: 2024
   thumbnail: media/thumbs/cti.png
   repo: CTI
+  external: https://cti-cvpr24.github.io/
   links:
     paper: https://openaccess.thecvf.com/content/CVPR2024/papers/Yoon_Class_Tokens_Infusion_for_Weakly_Supervised_Semantic_Segmentation_CVPR_2024_paper.pdf
     supp: https://openaccess.thecvf.com/content/CVPR2024/supplemental/Yoon_Class_Tokens_Infusion_CVPR_2024_supplemental.pdf
