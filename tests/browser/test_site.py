@@ -131,6 +131,21 @@ def test_name_reads_with_a_space(served_site, browser):
     ctx.close()
 
 
+@pytest.mark.parametrize("viewport", [(1440, 900), (390, 844)])
+def test_nav_same_on_every_page(served_site, browser, viewport):
+    # the brand, menu links and theme button sit at the same place on every page, Home included
+    ctx = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]})
+    page = ctx.new_page()
+    boxes = {}
+    for path in PAGES:
+        page.goto(served_site + path, wait_until="load")
+        page.evaluate("document.fonts.ready.then(() => 1)")
+        boxes[path] = page.evaluate("""() => [...document.querySelectorAll('.nav .brand, .nav .menu a, .nav .theme-btn')]
+          .map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.height)]; })""")
+    ctx.close()
+    assert all(b == boxes["/publications/"] for b in boxes.values()), boxes
+
+
 def test_long_title_no_overflow(long_title_site, browser):
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
     page = ctx.new_page()
