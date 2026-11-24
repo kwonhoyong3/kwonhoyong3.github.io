@@ -36,7 +36,7 @@ def test_selected_cards(site):
     assert [t.split(":")[0] for t in titles] == ["DINOde", "Multimodal Distribution Matching for Vision-Language Dataset Distillation", "Phase Concentration and Shortcut Suppression for Weakly Supervised Semantic Segmentation"]
     anchors = [a for a in find_all(html, "a") if a.text in titles]
     assert [a.attrs["href"] for a in anchors] == [
-        "https://arxiv.org/abs/2607.21371", "https://andyj1.github.io/mdm/",
+        "https://dinode-eccv26.github.io/", "https://andyj1.github.io/mdm/",
         "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729.pdf"]
     assert all(a.attrs["target"] == "_blank" and a.attrs["rel"] == "noopener" for a in anchors)
     thumbs = [i for i in find_all(html, "img") if i.attrs.get("alt") == ""]

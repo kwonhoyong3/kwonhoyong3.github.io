@@ -14,6 +14,7 @@
   selected: true
   thumbnail: media/thumbs/dinode.png
   repo: DINOde
+  external: https://dinode-eccv26.github.io/
   links:
     arxiv: https://arxiv.org/abs/2607.21371
     code: https://github.com/yoon307/DINOde
