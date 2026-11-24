@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% macro entries(items) -%}
+{% for e in items %}
+<div class="entry"><span class="what">{{ e.what }}</span>{% if e.when %}<span class="when">{{ e.when }}</span>{% endif %}
+  {% if e.where %}<span class="where">{{ e.where }}</span>{% endif %}{% if e.detail %}<span class="detail">{{ e.detail }}</span>{% endif %}</div>
+{% endfor %}
+{%- endmacro %}
+{% block body %}
+<main class="wrap cv">
+  <div class="page-head cv-head">
+    <div>
+      <h1>Curriculum Vitae</h1>
+      <p>{{ profile.eyebrow }} · <a href="mailto:{{ profile.email }}">{{ profile.email }}</a></p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="{{ cv.pdf }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download CV (PDF)</a>
+    </div>
+  </div>
+  <section class="cv-sec">
+    <h2>Research interests</h2>
+    <div class="chips">{% for i in cv.interests %}<span class="chip">{{ i }}</span>{% endfor %}</div>
+  </section>
+  <section class="cv-sec">
+    <h2>Education</h2>
+    <div>{{ entries(cv.education) }}</div>
+  </section>
+  <section class="cv-sec">
+    <h2>Research experience</h2>
+    <div>{{ entries(cv.experience) }}</div>
+  </section>
+  <section class="cv-sec">
+    <h2>Publications</h2>
+    <ul class="compact">
+      {% for c, authors in cv_pubs %}
+      <li><a href="{{ c.href }}"{% if c.external %} target="_blank" rel="noopener"{% endif %}>{{ c.paper.title }}</a><span class="venue">{{ c.paper.venue or "Preprint" }}</span><span class="by">{{ authors }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="cv-sec">
+    <h2>Honors &amp; awards</h2>
+    <div>{{ entries(cv.honors) }}</div>
+  </section>
+  <section class="cv-sec">
+    <h2>Academic service</h2>
+    <div>
+      {% for role, items in cv.service %}
+      <p class="role">{{ role }}</p>
+      <div class="chips">{% for i in items %}<span class="chip">{{ i }}</span>{% endfor %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="cv-sec">
+    <h2>Languages</h2>
+    <div class="entry"><span class="what">{{ cv.languages }}</span></div>
+  </section>
+</main>
+{% endblock %}

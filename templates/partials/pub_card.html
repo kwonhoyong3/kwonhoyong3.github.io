@@ -1,0 +1,4 @@
+{# Selected-publication card. `img` is an hk.images.Img for the card's thumbnail; `authors` is pre-rendered markup. #}
+{% macro pub_card(card, img, authors) -%}
+<article class="card"><div class="thumb"><img src="{{ img.src }}" srcset="{{ img.srcset }}" sizes="(max-width:760px) 100vw, 360px" alt="" width="{{ img.width }}" height="{{ img.height }}" loading="lazy"></div><span class="venue">{{ card.paper.venue }}</span><h3><a href="{{ card.href }}"{% if card.external %} target="_blank" rel="noopener"{% endif %}>{{ card.paper.title }}</a></h3><p class="by">{{ authors }}</p></article>
+{%- endmacro %}

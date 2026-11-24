@@ -1,0 +1,19 @@
+name: Hoyong Kwon
+name_ko: 권호용
+eyebrow: Ph.D. Candidate · KAIST
+job_title: Ph.D. Candidate   # JSON-LD jobTitle
+affiliation: KAIST          # JSON-LD affiliation
+role: "Robotics Program · Visual Intelligence Lab"
+lede: "Hi! I'm a second-year Ph.D. student at KAIST, advised by Prof. Kuk-Jin Yoon. My research focuses on reliably extracting semantic information from visual data across domains and modalities. Recently, I've become increasingly interested in egocentric vision for smart glasses."
+about: ""
+status: ""
+email: kwonhoyong3@kaist.ac.kr
+photo: media/photo.jpg
+site_url: https://kwonhoyong3.github.io
+description: "Hoyong Kwon, Ph.D. candidate at KAIST, works on egocentric vision for smart glasses."
+links:
+  - {label: Email, url: "mailto:kwonhoyong3@kaist.ac.kr", icon: mail}
+  - {label: Scholar, url: "https://scholar.google.com/citations?user=76Bbek8AAAAJ&hl=en", icon: scholar}
+  - {label: GitHub, url: "https://github.com/kwonhoyong3", icon: github}
+  - {label: LinkedIn, url: "https://www.linkedin.com/in/hoyongkwon", icon: linkedin}
+  - {label: CV, url: "/assets/docs/HoyongKwon_KAIST_Robotics_CV.pdf", icon: cv}

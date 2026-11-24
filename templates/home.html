@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/pub_card.html" import pub_card %}
+{% block head %}
+<script type="application/ld+json">{{ person_json|safe }}</script>
+{% endblock %}
+{% block body %}
+<section class="hero" id="hero">
+  <canvas id="ego" aria-hidden="true"></canvas>
+  <button class="motion-toggle" id="motionBtn" type="button" aria-pressed="false" data-avoid><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx=".8"/><rect x="7.4" y="1.5" width="2.6" height="9" rx=".8"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2c.4-.2.4-.8 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z"/></svg><span>Pause motion</span></button>
+  <div class="wrap">
+    <div class="intro">
+      <p class="eyebrow" data-avoid>{{ profile.eyebrow }}</p>
+      <h1 data-avoid>{{ profile.name }}<span class="ko" lang="ko"> {{ profile.name_ko }}</span></h1>
+      <p class="role" data-avoid>{{ profile.role }}</p>
+      <p class="lede" data-avoid>{{ profile.lede }}</p>
+      {% if profile.status %}<p class="status" data-avoid>{{ profile.status }}</p>{% endif %}
+      <ul class="links" data-avoid>
+        {% for l in profile.links %}<li><a href="{{ l.url }}"{% if l.url.startswith('http') or l.icon == 'cv' %} target="_blank" rel="noopener"{% endif %}>{{ icon(l.icon) }}{{ l.label }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <figure class="photo" data-avoid><img src="{{ photo.src }}" srcset="{{ photo.srcset }}" sizes="(max-width:760px) 128px, 270px" alt="Portrait of {{ profile.name }}" width="{{ photo.width }}" height="{{ photo.height }}" fetchpriority="high"></figure>
+  </div>
+</section>
+{% if about %}
+<section class="below"><div class="wrap">
+  <h2 class="label">About</h2>
+  <p class="about">{{ about }}</p>
+</div></section>
+{% endif %}
+{% if news %}
+<section class="below"><div class="wrap">
+  <h2 class="label">News</h2>
+  <ul class="news">
+    {% for n in news[:5] %}<li><time>{{ n.date.replace('-', '.') }}</time><span>{{ n.html|safe }}</span></li>
+    {% endfor %}
+  </ul>
+  {% if news[5:] %}
+  <details class="news-more"><summary>More news</summary>
+  <ul class="news">
+    {% for n in news[5:] %}<li><time>{{ n.date.replace('-', '.') }}</time><span>{{ n.html|safe }}</span></li>
+    {% endfor %}
+  </ul>
+  </details>
+  {% endif %}
+</div></section>
+{% endif %}
+<section class="below"><div class="wrap">
+  <h2 class="label">Selected publications</h2>
+  <div class="sel">
+    {% for c, img, authors in selected %}{{ pub_card(c, img, authors) }}
+    {% endfor %}
+  </div>
+  <a class="more" href="/publications/">All publications →</a>
+</div></section>
+{% endblock %}
+{% block scripts %}
+<script src="/assets/js/hero.js" defer></script>
+{% endblock %}

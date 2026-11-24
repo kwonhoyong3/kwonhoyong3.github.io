@@ -1,0 +1,25 @@
+pdf: /assets/docs/HoyongKwon_KAIST_Robotics_CV.pdf
+interests:
+  - Egocentric vision
+  - Smart glasses
+  - Multi-modal learning
+  - Semi / weakly / self-supervised learning
+  - Semantic segmentation
+education:
+  - {what: "Ph.D. candidate, Robotics Program", when: "Mar 2025 – present", where: "KAIST · Advisor: Kuk-Jin Yoon", detail: "GPA 3.96 / 4.3"}
+  - {what: "M.S., Kim Jaechul Graduate School of AI", when: "Sep 2023 – Feb 2025", where: "KAIST · Advisor: Kuk-Jin Yoon", detail: "GPA 3.95 / 4.3"}
+  - {what: "B.S., School of Computing and School of Electrical Engineering (double major)", when: "Mar 2019 – Aug 2023", where: KAIST, detail: "GPA 3.91 / 4.3 · Magna Cum Laude"}
+  - {what: "Incheon Science High School", when: "Mar 2017 – Feb 2019", where: "Early graduation"}
+experience:
+  - {what: "Project leader", when: "Mar 2025 – present", where: "Development of Mobility and Connectivity Platform for Unmanned Autonomous Delivery · funded by MOTIE, Korea", detail: "Multi-modal fusion, 3D object and lane detection, ROS 2"}
+  - {what: "Project member", when: "Jan 2024 – Feb 2025", where: "Development of Mobility and Connectivity Platform for Unmanned Autonomous Delivery · funded by MOTIE, Korea", detail: "Multi-modal fusion, 3D object and lane detection, ROS 2"}
+  - {what: "Undergraduate research intern", when: "Mar 2022 – Aug 2022", where: "NCSOFT Vision AI Lab, Recognition Team · KAIST School of Computing co-op", detail: "Keypoint detection, markerless face warping"}
+honors:
+  - {what: "NeurIPS 2026 Top Reviewer", when: "2026"}
+  - {what: "Next-generation Engineering Researcher", when: "2024", where: "Institute for Promotion of Engineering and Science of Korea (IPESK)"}
+  - {what: "Magna Cum Laude", when: "2023", where: KAIST}
+  - {what: "National Science & Technology Scholarship", when: "2021 – 2022", where: "Korea Student Aid Foundation"}
+  - {what: "Dean's List", when: "2020 Spring", where: "KAIST College of Engineering"}
+service:
+  - [Reviewer, [CVPR 2026, ECCV 2026, "NeurIPS 2025, 2026", ICLR 2027, "AAAI 2026, 2027", IEEE Transactions on Multimedia]]
+languages: "Korean (native), English"

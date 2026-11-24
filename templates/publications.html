@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% macro pill(label, url) -%}
+<a class="pill" href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a>
+{%- endmacro %}
+{% block body %}
+<main class="wrap pubs">
+  <div class="page-head">
+    <h1>Publications</h1>
+    <p>{% if equal %}* equal contribution{% endif %}{% if equal and scholar %} · {% endif %}{% if scholar %}Full list on <a href="{{ scholar.url }}" target="_blank" rel="noopener">Google Scholar</a>{% endif %}</p>
+  </div>
+  {% if drafts %}
+  <section class="year">
+    <h2>Draft (not public)</h2>
+    <div>
+      {% for d, authors in drafts %}
+      <article class="pub pub-min">
+        <div>
+          <h3>{{ d.title }}</h3>
+          <p class="authors">{{ authors }}</p>
+          <div class="meta"><span class="flag">Draft</span></div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% for label, items in groups %}
+  <section class="year">
+    <h2>{{ label }}</h2>
+    <div>
+      {% for c, img, authors in items %}
+      <article class="pub{% if not img %} pub-min{% endif %}">
+        {% if img %}<div class="thumb"><img src="{{ img.src }}" srcset="{{ img.srcset }}" sizes="(max-width:760px) 100vw, 232px" alt="" width="{{ img.width }}" height="{{ img.height }}" loading="lazy"></div>{% endif %}
+        <div>
+          <h3><a href="{{ c.href }}"{% if c.external %} target="_blank" rel="noopener"{% endif %}>{{ c.paper.title }}</a></h3>
+          <p class="authors">{{ authors }}</p>
+          <div class="meta">{% if img %}<span class="venue">{{ c.paper.venue }}</span>{% else %}<span class="badge">Preprint</span>{% endif %}<span class="go">{{ c.dest }}</span></div>
+          <div class="links">
+            {% for key, name in (("paper", "Paper"), ("supp", "Supp"), ("arxiv", "arXiv"), ("code", "Code"), ("video", "Video")) %}
+            {% if c.links.get(key) and (img or key == "arxiv") %}{{ pill(name, c.links[key]) }}
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</main>
+{% endblock %}

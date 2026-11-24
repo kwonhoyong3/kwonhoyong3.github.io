@@ -1,42 +1,84 @@
+# Personal site
 
-# Academic Pages
+A small Python static-site builder. It reads `content/`, `media/` and `public/` and writes the site into `docs/`, which GitHub Pages serves from `main:/docs`.
 
-![pages-build-deployment](https://github.com/academicpages/academicpages.github.io/actions/workflows/pages/pages-build-deployment/badge.svg)
+## Where to edit
 
-Academic Pages is a Github Pages template for academic websites.
+- `content/profile.yaml`: name, job title, affiliation, bio, contact links and site URL.
+- `content/news.yaml`: news items shown on Home, newest first.
+- `content/publications.yaml`: every paper (published or preprint), its links, and which ones are selected for Home.
+- `content/cv.yaml`: CV sections and the name of the CV PDF.
+- `media/photo.jpg`: profile photo (also used for the social preview image).
+- `media/thumbs/`: paper thumbnails referenced from `publications.yaml`.
+- `public/assets/docs/`: CV PDFs, copied as-is to the site.
+- `public/favicon.ico`: favicon, copied as-is.
+- `static/`, `templates/`, `hk/`, `build.py`: styles, fonts, scripts, page templates and the builder itself.
 
+`docs/` is generated. Never edit it by hand; change the sources and rebuild.
 
-# Getting Started
+## Setup
 
-1. Register a GitHub account if you don't have one and confirm your e-mail (required!)
-1. Click the "Use this template" button in the top right.
-1. On the "New repository" page, enter your repository name as "[your GitHub username].github.io", which will also be your website's URL.
-1. Set site-wide configuration and add your content.
-1. Upload any files (like PDFs, .zip files, etc.) to the `files/` directory. They will appear at https://[your GitHub username].github.io/files/example.pdf.  
-1. Check status by going to the repository settings, in the "GitHub pages" section
-1. (Optional) Use the Jupyter notebooks or python scripts in the `markdown_generator` folder to generate markdown files for publications and talks from a TSV file.
+The builder needs Python 3 with Pillow, fontTools, Brotli, Jinja2 and PyYAML, and `pdftotext` from poppler-utils: the privacy checks read PDFs with it, and without it every public build fails.
 
-See more info at https://academicpages.github.io/
+Once per clone:
 
-## Running Locally
+1. Create `.private-names` (see [Privacy rules](#privacy-rules)). Without it, `python3 build.py` and `python3 build.py --check` stop with exit code 2, so a fresh checkout cannot build until the file exists.
+2. Turn on the commit check: `git config core.hooksPath githooks`. From then on every `git commit` runs `githooks/pre-commit`, which runs `python3 build.py --check` and blocks the commit on any issue. Set `HK_PYTHON` if the builder's packages live in another interpreter.
 
-When you are initially working your website, it is very useful to be able to preview the changes locally before pushing them to GitHub. To work locally you will need to:
+## Build, test, preview
 
-1. Clone the repository and made updates as detailed above.
-1. Make sure you have ruby-dev, bundler, and nodejs installed: `sudo apt install ruby-dev ruby-bundler nodejs`
-1. Run `bundle install` to install ruby dependencies. If you get errors, delete Gemfile.lock and try again.
-1. Run `jekyll serve -l -H localhost` to generate the HTML and serve it from `localhost:4000` the local server will automatically rebuild and refresh the pages on change.
+```
+python3 build.py                     # public build into docs/, with every check
+python3 build.py --check             # the same checks on the existing docs/ and the sources, no build
+python3 build.py --preview           # preview build into .preview/ (adds drafts, skips the privacy checks)
+python3 build.py --refresh-private   # add the names of papers under review to .private-names
+python3 -m pytest tests -q --ignore=tests/browser    # unit tests
+python3 -m pytest tests/browser -q                    # browser tests (Playwright and Chromium)
+python3 -m http.server --bind 127.0.0.1 -d .preview 8000   # serve the preview to this machine only
+```
 
-If you are running on Linux it may be necessary to install some additional dependencies prior to being able to run locally: `sudo apt install build-essential gcc make`
+- A public build renders into `.build-staging/`, checks it there, and only then replaces `docs/` with it. On any issue it exits 1, deletes the staging folder and leaves `docs/` as it was.
+- A preview shows drafts, so `--preview` writes only to `.preview/` or to a folder outside the repo, and the server above listens on 127.0.0.1 only. To look at it from another computer, forward the port over SSH (`ssh -L 8000:127.0.0.1:8000 <host>`) and open http://localhost:8000. If port 8000 is taken, pick another free port.
+- Every output folder holds a `.hk-build` marker. The builder deletes a non-empty output folder only if it has that marker, and refuses any folder that is, or lies inside, another git repository, such as a sibling page repo.
+- The browser tests run under any Python with pytest, Playwright and PyYAML. They build the site in a separate process with `$HK_PYTHON` (default `python3`), which needs the builder's packages. `PLAYWRIGHT_BROWSERS_PATH` must point at the folder where `playwright install chromium` put the browser.
 
-# Maintenance 
+## Project pages
 
-Bug reports and feature requests to the template  should be [submitted via GitHub](https://github.com/academicpages/academicpages.github.io/issues/new/choose). For questions concerning how to style the template, please feel free to start a [new discussion on GitHub](https://github.com/academicpages/academicpages.github.io/discussions).
+A paper with its own project page names its repo in `publications.yaml` (`repo: <Repo>`). The build reads `../<Repo>/<Repo>/project.json` from the sibling page repos next to this one; `--pages-root DIR` points it at another folder that holds them (the tests use an empty one).
 
-This repository was forked (then detached) by [Stuart Geiger](https://github.com/staeiou) from the [Minimal Mistakes Jekyll Theme](https://mmistakes.github.io/minimal-mistakes/), which is © 2016 Michael Rose and released under the MIT License (see LICENSE.md). It is currently being maintained by [Robert Zupko](https://github.com/rjzupkoii) and additional maintainers would be welcomed.
+- No `project.json` yet, or `public: false`: the card uses `publications.yaml` alone and opens the paper ("Paper ↗").
+- `public: true`: the card links to `/<Repo>/` ("Project page →") and uses that page's thumbnail and its paper, arXiv, code and video links.
+- Either way, the title and venue in `project.json` must match `publications.yaml`, or the build reports `project-mismatch`.
+- With `--preview` only, projects whose venue is "Under review" appear in a "Draft (not public)" group.
 
-## Bugfixes and enhancements
+## Privacy rules
 
-If you have bugfixes and enhancements that you would like to submit as a pull request, you will need to [fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) this repository as opposed to using it as a template. This will also allow you to [synchronize your copy](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork) of template to your fork as well.
+- `.private-names` is untracked and git-ignored. Never commit it. It holds one entry per line; `#` starts a comment.
+  - Names: the titles and short names of papers under review. `python3 build.py --refresh-private` adds them from the sibling page repos whose `project.json` venue is "Under review".
+  - Personal data: add by hand each spelling of the phone number and birth date printed on page 1 of the CV PDF, one per line, each line starting with `pii:` and then the spelling.
+  - Names are blocked in every file of `docs/` and of the repo, PDFs included. `pii:` entries are blocked everywhere except inside PDFs, since the CV PDF carries them.
+- When a paper under review gets an arXiv preprint and its title does not contain its short name, remove the short name from `.private-names` by hand. A name that is part of a listed paper's title is dropped automatically.
+- Do not add a paper under review unless it has a public arXiv preprint. A preprint card shows only title, authors, a "Preprint" badge and the arXiv link.
+- Do not give a preprint a venue.
+- Never write a phone number or birth date in any page; they exist only inside the CV PDF.
+- The site, PDFs included, must not say "under review", "under submission" or "submitted to".
+- Do not create a top-level folder in `docs/` named after any project repo, public or not: `/<Repo>/` belongs to that repo's own Pages site.
 
-Unfortunately, one logistical issue with a template theme like Academic Pages that makes it a little tricky to get bug fixes and updates to the core theme. If you use this template and customize it, you will probably get merge conflicts if you attempt to synchronize. If you want to save your various .yml configuration files and markdown files, you can delete the repository and fork it again. Or you can manually patch.
+## When a check fails
+
+The build and `--check` print one line per issue, `rule: where: detail`, for example `private: index.html: a private string appears in the file`. Fix the content the line points at, rebuild with `python3 build.py`, and commit again. Never use `git commit --no-verify` to get past a privacy issue.
+
+| Rule | Meaning |
+|---|---|
+| `private` | a name or `pii:` entry from `.private-names` appears in a file or file name, or a file could not be scanned |
+| `review-wording` | the site says "under review", "under submission" or "submitted to" |
+| `thumbnail` | a card image is near-uniform (a placeholder); use a real figure |
+| `project-mismatch` | title or venue differs between `publications.yaml` and the project's `project.json` |
+| `link`, `external-resource`, `budget`, `glyph`, `project-folder` | a broken internal link, a request to another site, Home over 150,000 bytes, a character missing from the font, a reserved top-level folder |
+
+## Launch procedure
+
+1. `python3 build.py` writes `docs/`. The checks must report 0 issues.
+2. Run both test suites.
+3. Commit the sources together with the regenerated `docs/`; the commit check runs.
+4. Push to `main`. GitHub Pages serves `main:/docs`.
