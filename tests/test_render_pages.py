@@ -17,7 +17,7 @@ PREPRINT = {"id": "zz", "title": "A Made-Up Preprint About Nothing", "authors": 
 
 def test_year_groups(site):
     html = page(site, "publications")
-    assert [h.text for h in find_all(html, "h2")] == ["2026", "2025", "2024"]
+    assert [h.text for h in find_all(html, "h2")] == ["Preprints", "2026", "2025", "2024"]
     assert find_all(html, "h1")[0].text == "Publications"
 
 
@@ -25,8 +25,9 @@ def test_preprints_first_and_minimal(tmp_content_site):
     html = page(tmp_content_site(extra_papers=[PREPRINT]), "publications")
     heads = [h.text for h in find_all(html, "h2")]
     assert heads == ["Preprints", "2026", "2025", "2024"]
-    card = html.split('<section class="year">', 2)[1]
-    assert "<img" not in card and 'class="venue"' not in card
+    group = html.split('<section class="year">', 2)[1]
+    assert "<img" not in group and 'class="venue"' not in group
+    card = next(c for c in group.split('<article class="pub')[1:] if PREPRINT["title"] in c)
     assert "Preprint" in [b.text for b in find_all(card, "span", "badge")]
     assert find_all(card, "a")[0].attrs["href"] == "https://arxiv.org/abs/2601.00001"
     assert [a.text for a in find_all(card, "a", "pill")] == ["arXiv"]
@@ -86,8 +87,10 @@ def test_cv_order(tmp_content_site):
     html = page(tmp_content_site(extra_papers=[old, PREPRINT, new]), "cv")
     listed = [a.text for a in find_all(html.split('<ul class="compact">', 1)[1].split("</ul>", 1)[0], "a")]
     real = yaml.safe_load((REPO / "content/publications.yaml").read_text(encoding="utf-8"))
-    by_year = [p["title"] for p in sorted(real, key=lambda p: -p["year"])]   # sorted() is stable
-    assert listed == [PREPRINT["title"], "A Newer Paper", *by_year, "An Older Paper"]
+    real_pre = [p["title"] for p in real if p["status"] == "preprint"]
+    by_year = [p["title"] for p in sorted((p for p in real if p["status"] != "preprint"),
+                                          key=lambda p: -p["year"])]   # sorted() is stable
+    assert listed == [*real_pre, PREPRINT["title"], "A Newer Paper", *by_year, "An Older Paper"]
 
 
 def test_cv_preprint_badge(tmp_content_site):

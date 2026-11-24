@@ -1,3 +1,10 @@
+- id: pipo
+  title: "Partially Observable Zero-shot coordination by Predicting Intention of Partner"
+  authors: ["Jinnyeong Yang", "Yuhwan Jeong", "Hoyong Kwon", "Minseok Kim", "Jihun Kim", "Kuk-Jin Yoon"]
+  status: preprint
+  year: 2026
+  links:
+    arxiv: https://arxiv.org/abs/2610.08142
 - id: dinode
   title: "DINOde: Continuous Vision-Text Alignment for Open-Vocabulary Semantic Segmentation"
   authors: ["Sung-Hoon Yoon*", "Hoyong Kwon*", "Changgyoon Oh*", "Kuk-Jin Yoon"]
