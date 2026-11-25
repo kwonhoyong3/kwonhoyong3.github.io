@@ -94,3 +94,9 @@ def test_cv_pdf_must_exist(tmp_content):
     patch_paper.file("cv.yaml", lambda d: d.update(pdf="/assets/docs/nope.pdf"))
     with pytest.raises(ContentError, match=r"cv.yaml: pdf"):
         load_content(root)
+
+
+def test_ditta_project_page():
+    """DiTTA's page lives on its own org site (DiTTA-CVPR26), like DINOde's: the card links there, not to /DiTTA/."""
+    p = next(p for p in load_content(REPO).papers if p.id == "ditta")
+    assert p.repo == "DiTTA" and p.external == "https://ditta-cvpr26.github.io/"

@@ -40,6 +40,7 @@
   year: 2026
   thumbnail: media/thumbs/ditta.png
   repo: DiTTA
+  external: https://ditta-cvpr26.github.io/
   links:
     paper: https://openaccess.thecvf.com/content/CVPR2026/papers/Kim_Bootstrapping_Video_Semantic_Segmentation_Model_via_Distillation-assisted_Test-Time_Adaptation_CVPR_2026_paper.pdf
     supp: https://openaccess.thecvf.com/content/CVPR2026/supplemental/Kim_Bootstrapping_Video_Semantic_CVPR_2026_supplemental.pdf

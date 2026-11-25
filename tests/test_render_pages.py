@@ -98,3 +98,10 @@ def test_cv_preprint_badge(tmp_content_site):
     items = html.split('<ul class="compact">', 1)[1].split("</ul>", 1)[0].split("<li>")[1:]
     hit = next(i for i in items if "A Made-Up Preprint" in i)
     assert [b.text for b in find_all(hit, "span", "venue")] == ["Preprint"]
+
+
+def test_ditta_card_opens_its_project_page(site):
+    html = page(site, "publications")
+    title = "Bootstrapping Video Semantic Segmentation Model via Distillation-assisted Test-Time Adaptation"
+    anchors = [a for a in find_all(html, "a") if a.text == title]
+    assert anchors and all(a.attrs["href"] == "https://ditta-cvpr26.github.io/" for a in anchors)
