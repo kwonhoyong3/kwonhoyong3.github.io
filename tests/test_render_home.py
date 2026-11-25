@@ -37,7 +37,7 @@ def test_selected_cards(site):
     anchors = [a for a in find_all(html, "a") if a.text in titles]
     assert [a.attrs["href"] for a in anchors] == [
         "https://dinode-eccv26.github.io/", "https://andyj1.github.io/mdm/",
-        "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729.pdf"]
+        "https://pcss-eccv24.github.io/"]
     assert all(a.attrs["target"] == "_blank" and a.attrs["rel"] == "noopener" for a in anchors)
     thumbs = [i for i in find_all(html, "img") if i.attrs.get("alt") == ""]
     assert len(thumbs) == 3 and all(i.attrs["loading"] == "lazy" for i in thumbs)

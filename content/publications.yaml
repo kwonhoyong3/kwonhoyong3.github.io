@@ -69,6 +69,7 @@
   selected: true
   thumbnail: media/thumbs/pcss.png
   repo: PCSS
+  external: https://pcss-eccv24.github.io/
   links:
     paper: https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729.pdf
     supp: https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729-supp.pdf
