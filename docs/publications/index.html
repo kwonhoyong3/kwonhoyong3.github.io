@@ -81,13 +81,14 @@ img{max-width:100%}
 .year>h2{font:500 13px/1.4 var(--mono);color:var(--muted);margin:4px 0 0;letter-spacing:.06em}
 .pub{position:relative;display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px;padding:14px;margin:0 -14px 18px;border-radius:16px;transition:background-color .2s}
 .pub:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.pub-static:hover{background:none}   /* a card without a link does not light up */
 .pub .thumb{aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--figure);border:1px solid var(--rule)}
 .pub .thumb img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .35s ease}
 .pub:hover .thumb img{transform:scale(1.035)}
 .pub h3{font:600 17px/1.35 var(--sans);letter-spacing:-.005em;margin:0 0 6px}
 .pub h3 a{text-decoration:none}
 .pub h3 a::after{content:"";position:absolute;inset:0;border-radius:16px}   /* the whole card opens the paper's page */
-.pub h3,.authors,.compact a,.compact .by{overflow-wrap:anywhere}
+.pub h3,.authors,.compact a,.compact .t,.compact .by{overflow-wrap:anywhere}
 .authors{font-size:14px;color:var(--ink-2);margin:0 0 10px}
 .authors b{color:var(--ink);font-weight:600}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
@@ -115,6 +116,7 @@ img{max-width:100%}
 .compact li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:10px 0;border-bottom:1px dashed var(--rule)}
 .compact li:last-child{border-bottom:0}
 .compact a{text-decoration:none;font-weight:500}
+.compact .t{font-weight:500}
 .compact a:hover{text-decoration:underline;text-underline-offset:3px}
 .compact .by{grid-column:1/-1;font-size:13.5px;color:var(--ink-2)}
 
@@ -229,13 +231,21 @@ img{max-width:100%}
   <section class="year">
     <h2>Preprints</h2>
     <div>
+      <article class="pub pub-min pub-static">
+        <div>
+          <h3>CHABI: Bridging Sparse Frames with Egocentric Head Motion for Energy-Efficient Online Action Segmentation</h3>
+          <p class="authors"><b>Hoyong Kwon</b>, Jaewoo Jeong, Jihun Kim, Yuhwan Jeong, Hyun-Kurl Jang, Kuk-Jin Yoon</p>
+          <div class="meta"><span class="badge">Preprint 2026</span></div>
+          <div class="links">
+          </div>
+        </div>
+      </article>
       <article class="pub">
 <div class="thumb"><img src="/assets/img/pipo/thumbnail-720.webp" srcset="/assets/img/pipo/thumbnail-360.webp 360w, /assets/img/pipo/thumbnail-720.webp 720w" sizes="(max-width:760px) 100vw, 232px" alt="" width="720" height="405" loading="lazy"></div>        <div>
           <h3><a href="https://pipo-zsc.github.io/" target="_blank" rel="noopener">Partially Observable Zero-shot coordination by Predicting Intention of Partner</a></h3>
           <p class="authors">Jinnyeong Yang*, Yuhwan Jeong*, <b>Hoyong Kwon*</b>, Minseok Kim, Jihun Kim, Kuk-Jin Yoon</p>
-          <div class="meta"><span class="badge">Preprint</span><span class="go">Project page ↗</span></div>
+          <div class="meta"><span class="badge">Preprint 2026</span><span class="go">Project page ↗</span></div>
           <div class="links">
-<a class="pill" href="https://arxiv.org/pdf/2610.08142" target="_blank" rel="noopener">Paper</a>
 <a class="pill" href="https://arxiv.org/abs/2610.08142" target="_blank" rel="noopener">arXiv</a>
           </div>
         </div>
@@ -251,7 +261,7 @@ img{max-width:100%}
           <p class="authors">Sung-Hoon Yoon*, <b>Hoyong Kwon*</b>, Changgyoon Oh*, Kuk-Jin Yoon</p>
           <div class="meta"><span class="venue">ECCV 2026</span><span class="go">Project page ↗</span></div>
           <div class="links">
-<a class="pill" href="https://link.springer.com/chapter/10.1007/978-3-032-37252-9_15" target="_blank" rel="noopener">Paper</a>
+<a class="pill" href="https://link.springer.com/chapter/10.1007/978-3-032-37252-9_15" target="_blank" rel="noopener">Proceeding</a>
 <a class="pill" href="https://arxiv.org/abs/2607.21371" target="_blank" rel="noopener">arXiv</a>
 <a class="pill" href="https://github.com/yoon307/DINOde" target="_blank" rel="noopener">Code</a>
           </div>
@@ -313,6 +323,7 @@ img{max-width:100%}
           <div class="meta"><span class="venue">ECCV 2024</span><span class="go">Project page ↗</span></div>
           <div class="links">
 <a class="pill" href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729.pdf" target="_blank" rel="noopener">Paper</a>
+<a class="pill" href="https://link.springer.com/chapter/10.1007/978-3-031-73411-3_17" target="_blank" rel="noopener">Proceeding</a>
 <a class="pill" href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729-supp.pdf" target="_blank" rel="noopener">Supp</a>
 <a class="pill" href="https://github.com/kwonhoyong3/PCSS-WSSS" target="_blank" rel="noopener">Code</a>
           </div>
@@ -325,6 +336,7 @@ img{max-width:100%}
           <div class="meta"><span class="venue">ECCV 2024</span><span class="go">Project page ↗</span></div>
           <div class="links">
 <a class="pill" href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06482.pdf" target="_blank" rel="noopener">Paper</a>
+<a class="pill" href="https://link.springer.com/chapter/10.1007/978-3-031-73195-2_23" target="_blank" rel="noopener">Proceeding</a>
 <a class="pill" href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06482-supp.pdf" target="_blank" rel="noopener">Supp</a>
 <a class="pill" href="https://github.com/yoon307/DiG" target="_blank" rel="noopener">Code</a>
           </div>

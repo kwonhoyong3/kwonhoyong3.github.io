@@ -65,14 +65,60 @@ def test_preprint_with_its_project_page(tmp_path):
     assert "arXiv" in [a.text for a in find_all(card, "a", "pill")]
 
 
+def _card(html, title):
+    return next(c for c in html.split('<article class="pub')[1:] if title in c)
+
+
+def _cv_item(html, title):
+    items = html.split('<ul class="compact">', 1)[1].split("</ul>", 1)[0].split("<li>")[1:]
+    return next(i for i in items if title in i)
+
+
+def test_preprint_shows_its_year(tmp_content_site):
+    out = tmp_content_site(extra_papers=[{**PREPRINT, "year": 2026}])
+    card = _card(page(out, "publications"), PREPRINT["title"])
+    assert [b.text for b in find_all(card, "span", "badge")] == ["Preprint 2026"]
+    assert [b.text for b in find_all(_cv_item(page(out, "cv"), PREPRINT["title"]), "span", "venue")] == ["Preprint 2026"]
+
+
+def test_title_only_preprint(tmp_content_site):
+    """A preprint without links shows its title, authors and year; nothing on it is a link and it does not light up
+    on hover as if it opened something."""
+    bare = {**PREPRINT, "id": "bare", "title": "A Made-Up Preprint Without Links", "year": 2026, "links": {}}
+    out = tmp_content_site(extra_papers=[bare])
+    card = _card(page(out, "publications"), bare["title"])
+    assert "pub-static" in card.split(">", 1)[0]
+    assert find_all(card, "a") == [] and find_all(card, "h3")[0].text == bare["title"]
+    assert find_all(card, "span", "go") == [] and "Some One" in find_all(card, "p", "authors")[0].text
+    item = _cv_item(page(out, "cv"), bare["title"])
+    assert find_all(item, "a") == [] and [t.text for t in find_all(item, "span", "t")] == [bare["title"]]
+
+
+def test_proceeding_pill(tmp_content_site):
+    paper = {"id": "pp", "title": "A Made-Up Proceedings Paper", "authors": ["Hoyong Kwon"], "status": "published",
+             "venue": "ECCV 2024", "year": 2024, "thumbnail": "media/thumbs/pcss.png",
+             "links": {"paper": "https://example.org/p.pdf", "proceeding": "https://link.springer.com/chapter/1",
+                       "supp": "https://example.org/s.pdf", "code": "https://github.com/x/y"}}
+    card = _card(page(tmp_content_site(extra_papers=[paper]), "publications"), paper["title"])
+    assert [a.text for a in find_all(card, "a", "pill")] == ["Paper", "Proceeding", "Supp", "Code"]
+
+
 def test_link_pills(site):
     html = page(site, "publications")
     cards = html.split('<article class="pub">')[1:]
     def pills(prefix):
         c = next(c for c in cards if find_all(c, "h3")[0].text.startswith(prefix))
         return [a.text for a in find_all(c, "a", "pill")]
-    assert pills("Phase Concentration") == ["Paper", "Supp", "Code"]
-    assert pills("DINOde") == ["arXiv", "Code"]
+    assert pills("Phase Concentration") == ["Paper", "Proceeding", "Supp", "Code"]
+    assert pills("Diffusion-Guided") == ["Paper", "Proceeding", "Supp", "Code"]
+    assert pills("DINOde") == ["Proceeding", "arXiv", "Code"]
+
+
+def test_real_preprints_show_their_year(site):
+    group = page(site, "publications").split('<section class="year">', 2)[1]
+    assert [b.text for b in find_all(group, "span", "badge")] == ["Preprint 2026", "Preprint 2026"]
+    chabi = _card(group, "CHABI: ")
+    assert find_all(chabi, "a") == [] and "pub-static" in chabi.split(">", 1)[0]
 
 
 def test_equal_note(site, tmp_path_factory):
@@ -117,7 +163,9 @@ def test_cv_order(tmp_content_site):
     new = {**old, "id": "new", "title": "A Newer Paper", "venue": "CVPR 2027", "year": 2027,
            "links": {"paper": "https://example.org/new.pdf"}}
     html = page(tmp_content_site(extra_papers=[old, PREPRINT, new]), "cv")
-    listed = [a.text for a in find_all(html.split('<ul class="compact">', 1)[1].split("</ul>", 1)[0], "a")]
+    ul = html.split('<ul class="compact">', 1)[1].split("</ul>", 1)[0]
+    # an entry's title is its link, or plain text (span.t) for a preprint without links
+    listed = [(find_all(li, "a") or find_all(li, "span", "t"))[0].text for li in ul.split("<li>")[1:]]
     real = yaml.safe_load((REPO / "content/publications.yaml").read_text(encoding="utf-8"))
     real_pre = [p["title"] for p in real if p["status"] == "preprint"]
     by_year = [p["title"] for p in sorted((p for p in real if p["status"] != "preprint"),

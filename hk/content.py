@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 import yaml
 
 LINK_ICONS = {"mail", "scholar", "github", "linkedin", "cv"}
-LINK_KEYS = {"paper", "supp", "arxiv", "code", "video"}
+LINK_KEYS = {"paper", "proceeding", "supp", "arxiv", "code", "video"}
 STATUSES = {"published", "preprint"}
 SELECTED_COUNT = 3
 
@@ -71,6 +71,7 @@ class Paper:
     external: str
     links: dict[str, str]
     tldr: str
+    hidden: tuple[str, ...] = ()  # link keys set to null: no button, even if the project page has the link
 
 
 @dataclass(frozen=True)
@@ -213,11 +214,15 @@ def _paper(root: Path, i: int, d: dict, profile: Profile) -> Paper:
     links = {} if links is None else links
     if not isinstance(links, dict):
         raise _err(f, w, "'links' must be a mapping of link names to URLs")
+    hidden = []
     for key, url in links.items():
         if key not in LINK_KEYS:
             raise _err(f, w, f"unknown link key '{key}'")
-        if not is_web_url(url):
+        if url is None:     # null: no button for this link, even when the live project page has one
+            hidden.append(key)
+        elif not is_web_url(url):
             raise _err(f, w, f"links.{key} must be an absolute http(s) URL")
+    links = {k: v for k, v in links.items() if v is not None}
 
     raw_authors = _req(d, "authors", f, w)
     if not isinstance(raw_authors, list) or not raw_authors:
@@ -251,8 +256,9 @@ def _paper(root: Path, i: int, d: dict, profile: Profile) -> Paper:
         if year is None:
             raise _err(f, w, "published paper needs year")
     else:  # preprint: report the first failure in this fixed order
-        if not str(links.get("arxiv", "")).startswith("https://arxiv.org/"):
-            raise _err(f, w, "preprint needs links.arxiv starting with https://arxiv.org/")
+        # it may have no link at all (title, authors and year only)
+        if "arxiv" in links and not links["arxiv"].startswith("https://arxiv.org/"):
+            raise _err(f, w, "preprint links.arxiv must start with https://arxiv.org/")
         # it may name its public project page (repo + external); the card then takes that page's thumbnail
         for label, value in (("venue", venue), ("thumbnail", thumb_rel), ("tldr", tldr), ("selected", selected)):
             if value:
@@ -260,7 +266,7 @@ def _paper(root: Path, i: int, d: dict, profile: Profile) -> Paper:
 
     thumbnail = _existing(root, thumb_rel, f, f"{w}: thumbnail") if thumb_rel else None
     return Paper(pid, _str(d, "title", f, w), tuple(authors), status, venue, year, selected,
-                 thumbnail, repo, external, dict(links), tldr)
+                 thumbnail, repo, external, dict(links), tldr, tuple(hidden))
 
 
 def _papers(root: Path, profile: Profile) -> tuple[Paper, ...]:

@@ -30,14 +30,14 @@
     <h2>{{ label }}</h2>
     <div>
       {% for c, img, authors in items %}
-      <article class="pub{% if not img %} pub-min{% endif %}">
+      <article class="pub{% if not img %} pub-min{% endif %}{% if not c.href %} pub-static{% endif %}">
         {% if img %}<div class="thumb"><img src="{{ img.src }}" srcset="{{ img.srcset }}" sizes="(max-width:760px) 100vw, 232px" alt="" width="{{ img.width }}" height="{{ img.height }}" loading="lazy"></div>{% endif %}
         <div>
-          <h3><a href="{{ c.href }}"{% if c.external %} target="_blank" rel="noopener"{% endif %}>{{ c.paper.title }}</a></h3>
+          <h3>{% if c.href %}<a href="{{ c.href }}"{% if c.external %} target="_blank" rel="noopener"{% endif %}>{{ c.paper.title }}</a>{% else %}{{ c.paper.title }}{% endif %}</h3>
           <p class="authors">{{ authors }}</p>
-          <div class="meta">{% if c.paper.status == "preprint" %}<span class="badge">Preprint</span>{% else %}<span class="venue">{{ c.paper.venue }}</span>{% endif %}<span class="go">{{ c.dest }}</span></div>
+          <div class="meta">{% if c.paper.status == "preprint" %}<span class="badge">Preprint{% if c.paper.year %} {{ c.paper.year }}{% endif %}</span>{% else %}<span class="venue">{{ c.paper.venue }}</span>{% endif %}{% if c.dest %}<span class="go">{{ c.dest }}</span>{% endif %}</div>
           <div class="links">
-            {% for key, name in (("paper", "Paper"), ("supp", "Supp"), ("arxiv", "arXiv"), ("code", "Code"), ("video", "Video")) %}
+            {% for key, name in (("paper", "Paper"), ("proceeding", "Proceeding"), ("supp", "Supp"), ("arxiv", "arXiv"), ("code", "Code"), ("video", "Video")) %}
             {% if c.links.get(key) and (img or key == "arxiv") %}{{ pill(name, c.links[key]) }}
             {% endif %}
             {% endfor %}

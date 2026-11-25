@@ -1,3 +1,8 @@
+- id: chabi
+  title: "CHABI: Bridging Sparse Frames with Egocentric Head Motion for Energy-Efficient Online Action Segmentation"
+  authors: ["Hoyong Kwon", "Jaewoo Jeong", "Jihun Kim", "Yuhwan Jeong", "Hyun-Kurl Jang", "Kuk-Jin Yoon"]
+  status: preprint
+  year: 2026
 - id: pipo
   title: "Partially Observable Zero-shot coordination by Predicting Intention of Partner"
   authors: ["Jinnyeong Yang*", "Yuhwan Jeong*", "Hoyong Kwon*", "Minseok Kim", "Jihun Kim", "Kuk-Jin Yoon"]
@@ -6,6 +11,7 @@
   repo: PIPO
   external: https://pipo-zsc.github.io/
   links:
+    paper: null   # no Paper button (the project page's paper link is the arXiv PDF)
     arxiv: https://arxiv.org/abs/2610.08142
 - id: dinode
   title: "DINOde: Continuous Vision-Text Alignment for Open-Vocabulary Semantic Segmentation"
@@ -18,6 +24,8 @@
   repo: DINOde
   external: https://dinode-eccv26.github.io/
   links:
+    paper: null   # no Paper button: the project page's paper link is this Springer chapter, shown as Proceeding
+    proceeding: https://link.springer.com/chapter/10.1007/978-3-032-37252-9_15
     arxiv: https://arxiv.org/abs/2607.21371
     code: https://github.com/yoon307/DINOde
 - id: mdm
@@ -74,6 +82,7 @@
   external: https://pcss-eccv24.github.io/
   links:
     paper: https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729.pdf
+    proceeding: https://link.springer.com/chapter/10.1007/978-3-031-73411-3_17
     supp: https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729-supp.pdf
     code: https://github.com/kwonhoyong3/PCSS-WSSS
 - id: dig
@@ -87,6 +96,7 @@
   external: https://dig-eccv24.github.io/
   links:
     paper: https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06482.pdf
+    proceeding: https://link.springer.com/chapter/10.1007/978-3-031-73195-2_23
     supp: https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06482-supp.pdf
     code: https://github.com/yoon307/DiG
 - id: cti

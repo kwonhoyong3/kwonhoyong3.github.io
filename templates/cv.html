@@ -32,7 +32,7 @@
     <h2>Publications</h2>
     <ul class="compact">
       {% for c, authors in cv_pubs %}
-      <li><a href="{{ c.href }}"{% if c.external %} target="_blank" rel="noopener"{% endif %}>{{ c.paper.title }}</a><span class="venue">{{ c.paper.venue or "Preprint" }}</span><span class="by">{{ authors }}</span></li>
+      <li>{% if c.href %}<a href="{{ c.href }}"{% if c.external %} target="_blank" rel="noopener"{% endif %}>{{ c.paper.title }}</a>{% else %}<span class="t">{{ c.paper.title }}</span>{% endif %}<span class="venue">{% if c.paper.venue %}{{ c.paper.venue }}{% else %}Preprint{% if c.paper.year %} {{ c.paper.year }}{% endif %}{% endif %}</span><span class="by">{{ authors }}</span></li>
       {% endfor %}
     </ul>
   </section>

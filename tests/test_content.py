@@ -7,7 +7,7 @@ from hk.content import ContentError, inline_markup, load_content, short_name
 def test_loads_repo_content():
     c = load_content(REPO)
     assert c.profile.name == "Hoyong Kwon" and c.profile.name_ko == "권호용"
-    assert [p.id for p in c.papers] == ["pipo", "dinode", "mdm", "ditta", "dctta", "pcss", "dig", "cti"]
+    assert [p.id for p in c.papers] == ["chabi", "pipo", "dinode", "mdm", "ditta", "dctta", "pcss", "dig", "cti"]
     assert [p.id for p in c.papers if p.selected] == ["dinode", "mdm", "pcss"]
     assert c.news[0].date == "2026-10" and len(c.news) == 5
 
@@ -45,13 +45,37 @@ def test_preprint_may_name_its_project_page(tmp_content):
     assert (p.status, p.repo, p.external) == ("preprint", "Zz", "https://zz.example.org/")
 
 
+def test_preprint_may_list_title_and_authors_only(tmp_content):
+    """A preprint may carry no links at all: its card shows the title, the authors and the year."""
+    root, patch_paper = tmp_content
+    patch_paper(0, status="preprint", venue="", year=2026, thumbnail="", selected=False, links={})
+    patch_paper(3, selected=True)
+    p = load_content(root).papers[0]
+    assert (p.status, p.year, p.links) == ("preprint", 2026, {})
+
+
+def test_proceeding_link(tmp_content):
+    root, patch_paper = tmp_content
+    patch_paper(0, links={"paper": "https://example.org/p.pdf", "proceeding": "https://link.springer.com/chapter/1"})
+    assert load_content(root).papers[0].links == {"paper": "https://example.org/p.pdf",
+                                                  "proceeding": "https://link.springer.com/chapter/1"}
+
+
+def test_null_link_hides_that_button(tmp_content):
+    """links.<key>: null means no button for that link, even when the live project page has one."""
+    root, patch_paper = tmp_content
+    patch_paper(0, links={"paper": None, "arxiv": "https://arxiv.org/abs/1"})
+    p = load_content(root).papers[0]
+    assert p.links == {"arxiv": "https://arxiv.org/abs/1"} and p.hidden == ("paper",)
+
+
 def test_tmp_content_is_valid(tmp_content):
     root, _ = tmp_content
     assert len(load_content(root).papers) == 4
 
 
 @pytest.mark.parametrize("patch, msg", [
-    ({"status": "preprint", "venue": "", "links": {}}, r"preprint.*arxiv"),
+    ({"status": "preprint", "venue": "", "links": {"arxiv": "https://example.org/abs/1"}}, r"preprint.*arxiv"),
     ({"status": "preprint", "links": {"arxiv": "https://arxiv.org/abs/1"}}, r"preprint.*venue"),
     ({"status": "preprint", "venue": "", "links": {"arxiv": "https://arxiv.org/abs/1"}, "thumbnail": "media/thumbs/t.png"},
      r"preprint.*thumbnail"),

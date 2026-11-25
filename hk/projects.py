@@ -80,7 +80,9 @@ def _destination(paper: Paper, project: ProjectInfo | None, links: dict[str, str
     if paper.external:
         return paper.external, True, "Project page ↗"
     if paper.status == "preprint":
-        return links["arxiv"], True, "arXiv ↗"
+        if links.get("arxiv"):
+            return links["arxiv"], True, "arXiv ↗"
+        return "", False, ""    # title, authors and year only: the card opens nothing
     if paper.repo and project and project.live:
         return f"/{paper.repo}/", False, "Project page →"
     url = links.get("arxiv") or links.get("paper")
@@ -99,6 +101,8 @@ def resolve_cards(content: Content, pages_root: Path) -> tuple[Card, ...]:
         project = read_project(pages_root, p.repo) if p.repo else None
         live = project if project and project.live else None
         links = {**p.links, **(live.links if live else {})}
+        for key in p.hidden:    # set to null in publications.yaml: no button, whatever the project page says
+            links.pop(key, None)
         href, external, dest = _destination(p, live, links)
         if p.status == "preprint":     # a picture only from its public project page
             thumb = live.thumbnail if live else None

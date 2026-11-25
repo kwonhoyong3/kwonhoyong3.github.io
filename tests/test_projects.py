@@ -94,6 +94,21 @@ def test_preprint_with_its_project_page(tmp_content, tmp_path):
     assert project_mismatches(content, pr) == ["p0: title differs from Zz/project.json"]
 
 
+def test_null_link_hides_the_project_pages_link(tmp_content, tmp_path):
+    """A link set to null in publications.yaml stays off the card even when the live project page has it."""
+    content, pr = prep(tmp_content, tmp_path, links={"paper": None, "arxiv": "https://arxiv.org/abs/1"})
+    make_project(pr, "DINOde", links={"paper": "https://example.org/p.pdf", "code": "https://github.com/x/y"})
+    assert card(content, pr).links == {"arxiv": "https://arxiv.org/abs/1", "code": "https://github.com/x/y"}
+
+
+def test_preprint_without_links_opens_nothing(tmp_content, tmp_path):
+    root, patch = tmp_content
+    patch(0, status="preprint", venue="", year=2026, thumbnail="", selected=False, repo="", links={})
+    patch(3, selected=True)
+    c = card(load_content(root), tmp_path / "pages")
+    assert (c.href, c.dest, c.external, c.links, c.thumbnail) == ("", "", False, {}, None)
+
+
 def test_no_destination_is_an_error(tmp_content, tmp_path):
     content, pr = prep(tmp_content, tmp_path, id="dinode", links={})
     with pytest.raises(ContentError, match="dinode: no destination"):

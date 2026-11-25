@@ -6,7 +6,7 @@ A small Python static-site builder. It reads `content/`, `media/` and `public/` 
 
 - `content/profile.yaml`: name, job title, affiliation, bio, contact links and site URL.
 - `content/news.yaml`: news items shown on Home, newest first.
-- `content/publications.yaml`: every paper (published or preprint), its links, and which ones are selected for Home.
+- `content/publications.yaml`: every paper (published or preprint), its links (`paper`, `proceeding`, `supp`, `arxiv`, `code`, `video`), and which ones are selected for Home.
 - `content/cv.yaml`: CV sections and the name of the CV PDF.
 - `media/photo.jpg`: profile photo (also used for the social preview image).
 - `media/thumbs/`: paper thumbnails referenced from `publications.yaml`.
@@ -48,6 +48,7 @@ A paper with its own project page names its repo in `publications.yaml` (`repo: 
 
 - No `project.json` yet, or `public: false`: the card uses `publications.yaml` alone and opens the paper ("Paper ↗").
 - `public: true`: the card links to `/<Repo>/` ("Project page →") and uses that page's thumbnail and its paper, arXiv, code and video links.
+- A link set to `null` in `publications.yaml` (for example `paper: null`) never gets a button, even when the project page has that link.
 - A page hosted elsewhere (its own organization) also needs `external: <URL>`; the card then opens that URL ("Project page ↗").
 - Either way, the title and venue in `project.json` must match `publications.yaml`, or the build reports `project-mismatch`. A preprint has no venue here, so only its title is compared.
 - With `--preview` only, projects whose venue is "Under review" appear in a "Draft (not public)" group.
@@ -59,7 +60,7 @@ A paper with its own project page names its repo in `publications.yaml` (`repo: 
   - Personal data: add by hand each spelling of the phone number and birth date printed on page 1 of the CV PDF, one per line, each line starting with `pii:` and then the spelling.
   - Names are blocked in every file of `docs/` and of the repo, PDFs included. `pii:` entries are blocked everywhere except inside PDFs, since the CV PDF carries them.
 - When a paper under review gets an arXiv preprint and its title does not contain its short name, remove the short name from `.private-names` by hand. A name that is part of a listed paper's title is dropped automatically.
-- Do not add a paper under review unless it has a public arXiv preprint. A preprint card shows only title, authors, a "Preprint" badge and the arXiv link; once its project page is public (`repo`, `external` and `public: true`), the card also shows that page's thumbnail and links and opens the page.
+- A paper under review appears only as a preprint: title, authors and a "Preprint <year>" badge, plus its arXiv link once it has one (without links the card opens nothing). Once its project page is public (`repo`, `external` and `public: true`), the card also shows that page's thumbnail and links and opens the page. Until then do not give it `repo`, so its private page is never linked.
 - Do not give a preprint a venue.
 - Never write a phone number or birth date in any page; they exist only inside the CV PDF.
 - The site, PDFs included, must not say "under review", "under submission" or "submitted to".

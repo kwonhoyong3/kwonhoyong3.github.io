@@ -63,13 +63,14 @@ img{max-width:100%}
 .year>h2{font:500 13px/1.4 var(--mono);color:var(--muted);margin:4px 0 0;letter-spacing:.06em}
 .pub{position:relative;display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px;padding:14px;margin:0 -14px 18px;border-radius:16px;transition:background-color .2s}
 .pub:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.pub-static:hover{background:none}   /* a card without a link does not light up */
 .pub .thumb{aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--figure);border:1px solid var(--rule)}
 .pub .thumb img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .35s ease}
 .pub:hover .thumb img{transform:scale(1.035)}
 .pub h3{font:600 17px/1.35 var(--sans);letter-spacing:-.005em;margin:0 0 6px}
 .pub h3 a{text-decoration:none}
 .pub h3 a::after{content:"";position:absolute;inset:0;border-radius:16px}   /* the whole card opens the paper's page */
-.pub h3,.authors,.compact a,.compact .by{overflow-wrap:anywhere}
+.pub h3,.authors,.compact a,.compact .t,.compact .by{overflow-wrap:anywhere}
 .authors{font-size:14px;color:var(--ink-2);margin:0 0 10px}
 .authors b{color:var(--ink);font-weight:600}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
@@ -97,6 +98,7 @@ img{max-width:100%}
 .compact li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:10px 0;border-bottom:1px dashed var(--rule)}
 .compact li:last-child{border-bottom:0}
 .compact a{text-decoration:none;font-weight:500}
+.compact .t{font-weight:500}
 .compact a:hover{text-decoration:underline;text-underline-offset:3px}
 .compact .by{grid-column:1/-1;font-size:13.5px;color:var(--ink-2)}
 
