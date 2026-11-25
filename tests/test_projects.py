@@ -75,6 +75,25 @@ def test_preprint_card(tmp_content, tmp_path):
     assert c.dest == "arXiv ↗" and c.external
 
 
+def test_preprint_with_its_project_page(tmp_content, tmp_path):
+    """A preprint whose project page is public (repo + external): the card opens that page, takes its thumbnail and
+    links and keeps the arXiv link; the title must still match, the venue is not compared (a preprint has none)."""
+    root, patch = tmp_content
+    patch(0, status="preprint", venue="", year=None, thumbnail="", selected=False, repo="Zz",
+          external="https://zz.example.org/")
+    patch(3, selected=True)
+    content = load_content(root)
+    pr = tmp_path / "pages"
+    make_project(pr, "Zz", venue="arXiv 2026", links={"paper": "https://arxiv.org/pdf/1"})
+    c = card(content, pr)
+    assert (c.href, c.dest, c.external) == ("https://zz.example.org/", "Project page ↗", True)
+    assert c.thumbnail == pr / "Zz/Zz/thumb.png"
+    assert (c.links["arxiv"], c.links["paper"]) == ("https://arxiv.org/abs/1", "https://arxiv.org/pdf/1")
+    assert project_mismatches(content, pr) == []
+    make_project(pr, "Zz", title="Another Title", venue="arXiv 2026")
+    assert project_mismatches(content, pr) == ["p0: title differs from Zz/project.json"]
+
+
 def test_no_destination_is_an_error(tmp_content, tmp_path):
     content, pr = prep(tmp_content, tmp_path, id="dinode", links={})
     with pytest.raises(ContentError, match="dinode: no destination"):

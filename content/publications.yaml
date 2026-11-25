@@ -3,6 +3,8 @@
   authors: ["Jinnyeong Yang*", "Yuhwan Jeong*", "Hoyong Kwon*", "Minseok Kim", "Jihun Kim", "Kuk-Jin Yoon"]
   status: preprint
   year: 2026
+  repo: PIPO
+  external: https://pipo-zsc.github.io/
   links:
     arxiv: https://arxiv.org/abs/2610.08142
 - id: dinode

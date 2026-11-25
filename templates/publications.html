@@ -35,7 +35,7 @@
         <div>
           <h3><a href="{{ c.href }}"{% if c.external %} target="_blank" rel="noopener"{% endif %}>{{ c.paper.title }}</a></h3>
           <p class="authors">{{ authors }}</p>
-          <div class="meta">{% if img %}<span class="venue">{{ c.paper.venue }}</span>{% else %}<span class="badge">Preprint</span>{% endif %}<span class="go">{{ c.dest }}</span></div>
+          <div class="meta">{% if c.paper.status == "preprint" %}<span class="badge">Preprint</span>{% else %}<span class="venue">{{ c.paper.venue }}</span>{% endif %}<span class="go">{{ c.dest }}</span></div>
           <div class="links">
             {% for key, name in (("paper", "Paper"), ("supp", "Supp"), ("arxiv", "arXiv"), ("code", "Code"), ("video", "Video")) %}
             {% if c.links.get(key) and (img or key == "arxiv") %}{{ pill(name, c.links[key]) }}

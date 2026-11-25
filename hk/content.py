@@ -253,8 +253,8 @@ def _paper(root: Path, i: int, d: dict, profile: Profile) -> Paper:
     else:  # preprint: report the first failure in this fixed order
         if not str(links.get("arxiv", "")).startswith("https://arxiv.org/"):
             raise _err(f, w, "preprint needs links.arxiv starting with https://arxiv.org/")
-        for label, value in (("venue", venue), ("thumbnail", thumb_rel), ("repo", repo),
-                             ("external", external), ("tldr", tldr), ("selected", selected)):
+        # it may name its public project page (repo + external); the card then takes that page's thumbnail
+        for label, value in (("venue", venue), ("thumbnail", thumb_rel), ("tldr", tldr), ("selected", selected)):
             if value:
                 raise _err(f, w, f"preprint must not have {label}")
 

@@ -34,6 +34,17 @@ def test_one_word_author_builds(tmp_content):
     assert [a.name for a in load_content(root).papers[0].authors] == ["Hoyong Kwon", "Plato"]
 
 
+def test_preprint_may_name_its_project_page(tmp_content):
+    """A preprint may name its public project page (repo + external); venue, thumbnail, tldr and selected stay
+    forbidden."""
+    root, patch_paper = tmp_content
+    patch_paper(0, status="preprint", venue="", year=None, thumbnail="", selected=False,
+                links={"arxiv": "https://arxiv.org/abs/1"}, repo="Zz", external="https://zz.example.org/")
+    patch_paper(3, selected=True)
+    p = load_content(root).papers[0]
+    assert (p.status, p.repo, p.external) == ("preprint", "Zz", "https://zz.example.org/")
+
+
 def test_tmp_content_is_valid(tmp_content):
     root, _ = tmp_content
     assert len(load_content(root).papers) == 4

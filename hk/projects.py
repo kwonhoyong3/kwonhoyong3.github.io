@@ -77,10 +77,10 @@ def read_project(pages_root: Path, repo: str) -> ProjectInfo | None:
 
 
 def _destination(paper: Paper, project: ProjectInfo | None, links: dict[str, str]) -> tuple[str, bool, str]:
-    if paper.status == "preprint":
-        return links["arxiv"], True, "arXiv ↗"
     if paper.external:
         return paper.external, True, "Project page ↗"
+    if paper.status == "preprint":
+        return links["arxiv"], True, "arXiv ↗"
     if paper.repo and project and project.live:
         return f"/{paper.repo}/", False, "Project page →"
     url = links.get("arxiv") or links.get("paper")
@@ -100,8 +100,9 @@ def resolve_cards(content: Content, pages_root: Path) -> tuple[Card, ...]:
         live = project if project and project.live else None
         links = {**p.links, **(live.links if live else {})}
         href, external, dest = _destination(p, live, links)
-        thumb = None
-        if p.status != "preprint":
+        if p.status == "preprint":     # a picture only from its public project page
+            thumb = live.thumbnail if live else None
+        else:
             thumb = (live.thumbnail if live else None) or p.thumbnail
             if thumb is None:
                 raise ContentError(f"publications.yaml: {p.id}: no thumbnail")
@@ -200,7 +201,10 @@ def project_mismatches(content: Content, pages_root: Path) -> list[str]:
         project = read_project(pages_root, p.repo) if p.repo else None
         if not project:
             continue
-        for what, mine, theirs in (("title", p.title, project.title), ("venue", p.venue, project.venue)):
+        checks = [("title", p.title, project.title)]
+        if p.status != "preprint":      # a preprint has no venue here; its page may name one ("arXiv 2026")
+            checks.append(("venue", p.venue, project.venue))
+        for what, mine, theirs in checks:
             if mine != theirs:
                 out.append(f"{p.id}: {what} differs from {p.repo}/project.json")
     return out

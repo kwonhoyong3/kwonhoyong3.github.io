@@ -33,6 +33,38 @@ def test_preprints_first_and_minimal(tmp_content_site):
     assert [a.text for a in find_all(card, "a", "pill")] == ["arXiv"]
 
 
+def test_preprint_with_its_project_page(tmp_path):
+    """A preprint whose project page is public: its card shows the page's thumbnail with the Preprint badge (no
+    venue), opens the page and keeps the arXiv link."""
+    import json
+
+    from PIL import Image, ImageDraw
+    root = tmp_path / "repo"
+    root.mkdir()
+    for name in ("content", "media", "public", "static", "templates"):
+        shutil.copytree(REPO / name, root / name)
+    proj = tmp_path / "pages" / "Zz" / "Zz"
+    proj.mkdir(parents=True)
+    img = Image.new("RGB", (640, 360), (240, 240, 236))
+    ImageDraw.Draw(img).rectangle((80, 60, 560, 300), fill=(42, 120, 214))
+    img.save(proj / "thumb.png")
+    (proj / "project.json").write_text(json.dumps({
+        "schema": 1, "title": PREPRINT["title"], "short": "Zz", "authors": [{"name": "Hoyong Kwon"}],
+        "venue": "arXiv 2026", "year": 2026, "tldr": "", "thumbnail": "thumb.png",
+        "links": {"arxiv": PREPRINT["links"]["arxiv"]}, "public": True}), encoding="utf-8")
+    path = root / "content" / "publications.yaml"
+    papers = yaml.safe_load(path.read_text(encoding="utf-8"))
+    papers.append({**PREPRINT, "repo": "Zz", "external": "https://zz.example.org/"})
+    path.write_text(yaml.safe_dump(papers, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    build_site(root, tmp_path / "o", pages_root=tmp_path / "pages")
+    group = page(tmp_path / "o", "publications").split('<section class="year">', 2)[1]
+    card = next(c for c in group.split('<article class="pub')[1:] if PREPRINT["title"] in c)
+    assert "<img" in card and 'class="venue"' not in card
+    assert [b.text for b in find_all(card, "span", "badge")] == ["Preprint"]
+    assert find_all(card, "a")[0].attrs["href"] == "https://zz.example.org/"
+    assert "arXiv" in [a.text for a in find_all(card, "a", "pill")]
+
+
 def test_link_pills(site):
     html = page(site, "publications")
     cards = html.split('<article class="pub">')[1:]
