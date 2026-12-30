@@ -72,6 +72,7 @@ class Paper:
     links: dict[str, str]
     tldr: str
     hidden: tuple[str, ...] = ()  # link keys set to null: no button, even if the project page has the link
+    page_off: bool = False  # the project page is down: open the paper instead
 
 
 @dataclass(frozen=True)
@@ -245,6 +246,9 @@ def _paper(root: Path, i: int, d: dict, profile: Profile) -> Paper:
     selected = False if selected is None else selected
     if not isinstance(selected, bool):
         raise _err(f, w, f"'selected' must be true or false, not {selected!r}")
+    page_off = d.get("page_off", False)
+    if not isinstance(page_off, bool):
+        raise _err(f, w, f"'page_off' must be true or false, not {page_off!r}")
     thumb_rel = _str(d, "thumbnail", f, w, False)
     repo = _str(d, "repo", f, w, False)
     external = _str(d, "external", f, w, False)
@@ -266,7 +270,7 @@ def _paper(root: Path, i: int, d: dict, profile: Profile) -> Paper:
 
     thumbnail = _existing(root, thumb_rel, f, f"{w}: thumbnail") if thumb_rel else None
     return Paper(pid, _str(d, "title", f, w), tuple(authors), status, venue, year, selected,
-                 thumbnail, repo, external, dict(links), tldr, tuple(hidden))
+                 thumbnail, repo, external, dict(links), tldr, tuple(hidden), page_off)
 
 
 def _papers(root: Path, profile: Profile) -> tuple[Paper, ...]:

@@ -13,7 +13,7 @@
       <p class="eyebrow" data-avoid>{{ profile.eyebrow }}</p>
       <h1 data-avoid>{{ profile.name }}<span class="ko" lang="ko"> {{ profile.name_ko }}</span></h1>
       <p class="role" data-avoid>{{ profile.role|inline }}</p>
-      <p class="lede" data-avoid>{{ profile.lede }}</p>
+      <p class="lede" data-avoid>{{ profile.lede|inline }}</p>
       {% if profile.status %}<p class="status" data-avoid>{{ profile.status }}</p>{% endif %}
       <ul class="links" data-avoid>
         {% for l in profile.links %}<li><a href="{{ l.url }}"{% if l.url.startswith('http') or l.icon == 'cv' %} target="_blank" rel="noopener"{% endif %}>{{ icon(l.icon) }}{{ l.label }}</a></li>
@@ -27,6 +27,12 @@
 <section class="below"><div class="wrap">
   <h2 class="label">About</h2>
   <p class="about">{{ about }}</p>
+</div></section>
+{% endif %}
+{% if interests %}
+<section class="below"><div class="wrap">
+  <h2 class="label">Research interests</h2>
+  <div class="chips">{% for i in interests %}<span class="chip">{{ i }}</span>{% endfor %}</div>
 </div></section>
 {% endif %}
 {% if news %}

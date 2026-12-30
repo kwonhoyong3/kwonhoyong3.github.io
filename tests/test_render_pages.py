@@ -116,9 +116,34 @@ def test_link_pills(site):
 
 def test_real_preprints_show_their_year(site):
     group = page(site, "publications").split('<section class="year">', 2)[1]
-    assert [b.text for b in find_all(group, "span", "badge")] == ["Preprint 2026", "Preprint 2026"]
+    assert [b.text for b in find_all(group, "span", "badge")] == ["Preprint 2026"]
     chabi = _card(group, "CHABI: ")
     assert find_all(chabi, "a") == [] and "pub-static" in chabi.split(">", 1)[0]
+
+
+def test_real_order(site):
+    """CHABI, then Let the Scene Decide, then PIPO (on arXiv, so listed under its year), on both pages."""
+    for name in ("publications", "cv"):
+        html = page(site, name)
+        at = [html.index(t) for t in ("CHABI: ", "Let the Scene Decide", "Partially Observable", "DINOde: ")]
+        assert at == sorted(at), name
+
+
+def test_pages_that_are_off_are_not_linked(site):
+    off = [p["external"] for p in yaml.safe_load((REPO / "content/publications.yaml").read_text(encoding="utf-8"))
+           if p.get("page_off")]
+    for name in (".", "publications", "cv"):
+        html = page(site, name)
+        assert not [u for u in off if u in html], name
+
+
+def test_cv_links_to_papers(site):
+    """While the project pages are off, the CV opens the papers; MDM's page is up, so it opens that."""
+    ul = page(site, "cv").split('<ul class="compact">', 1)[1].split("</ul>", 1)[0]
+    hrefs = [a.attrs["href"] for a in find_all(ul, "a")]
+    assert len(hrefs) == 8 and "https://andyj1.github.io/mdm/" in hrefs
+    hrefs.remove("https://andyj1.github.io/mdm/")
+    assert all(h.startswith("https://arxiv.org/abs/") or h.endswith(".pdf") for h in hrefs), hrefs
 
 
 def test_equal_note(site, tmp_path_factory):
@@ -167,8 +192,8 @@ def test_cv_order(tmp_content_site):
     # an entry's title is its link, or plain text (span.t) for a paper without links
     listed = [(find_all(li, "a") or find_all(li, "span", "t"))[0].text for li in ul.split("<li>")[1:]]
     real = yaml.safe_load((REPO / "content/publications.yaml").read_text(encoding="utf-8"))
-    real_pre = [p["title"] for p in real if p["status"] == "preprint"]
-    by_year = [p["title"] for p in sorted((p for p in real if p["status"] != "preprint"),
+    real_pre = [p["title"] for p in real if p["status"] == "preprint" and "arxiv" not in p.get("links", {})]
+    by_year = [p["title"] for p in sorted((p for p in real if p["title"] not in real_pre),
                                           key=lambda p: -p["year"])]   # sorted() is stable
     assert listed == [*real_pre, PREPRINT["title"], "A Newer Paper", *by_year, "An Older Paper"]
 
@@ -180,11 +205,11 @@ def test_cv_preprint_badge(tmp_content_site):
     assert [b.text for b in find_all(hit, "span", "venue")] == ["Preprint"]
 
 
-def test_ditta_card_opens_its_project_page(site):
+def test_ditta_card_opens_its_paper_while_its_page_is_off(site):
     html = page(site, "publications")
     title = "Bootstrapping Video Semantic Segmentation Model via Distillation-assisted Test-Time Adaptation"
     anchors = [a for a in find_all(html, "a") if a.text == title]
-    assert anchors and all(a.attrs["href"] == "https://ditta-cvpr26.github.io/" for a in anchors)
+    assert anchors and all(a.attrs["href"] == "https://arxiv.org/abs/2604.10950" for a in anchors)
 
 
 def test_lab_links(site):
@@ -193,4 +218,4 @@ def test_lab_links(site):
     role = find_all(home, "p", "role")[0]
     assert role.text == "Robotics Program · Visual Intelligence Lab (VILab)"
     lab = '<a href="https://vi.kaist.ac.kr" target="_blank" rel="noopener">Visual Intelligence Lab (VILab)</a>'
-    assert home.count(lab) == 1 and page(site, "cv").count(lab) == 2
+    assert home.count(lab) == 1 and home.count('rel="noopener">VILab</a>, KAIST') == 1 and page(site, "cv").count(lab) == 2

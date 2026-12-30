@@ -5,10 +5,10 @@ A small Python static-site builder. It reads `content/`, `media/` and `public/` 
 ## Where to edit
 
 - `content/profile.yaml`: name, job title, affiliation, bio, contact links and site URL.
-  `role` here and `where` in `cv.yaml` take `[text](url)` links and `**bold**`.
+  `role` and `lede` here and `where` in `cv.yaml` take `[text](url)` links and `**bold**`.
 - `content/news.yaml`: news items shown on Home, newest first.
 - `content/publications.yaml`: every paper (published or preprint), its links (`paper`, `proceeding`, `supp`, `arxiv`, `code`, `video`), and which ones are selected for Home.
-- `content/cv.yaml`: CV sections and the name of the CV PDF.
+- `content/cv.yaml`: CV sections (`interests` also shows on Home) and the name of the CV PDF.
 - `media/photo.jpg`: profile photo (also used for the social preview image).
 - `media/thumbs/`: paper thumbnails referenced from `publications.yaml`.
 - `public/assets/docs/`: CV PDFs, copied as-is to the site.
@@ -51,6 +51,7 @@ A paper with its own project page names its repo in `publications.yaml` (`repo: 
 - `public: true`: the card links to `/<Repo>/` ("Project page →") and uses that page's thumbnail and its paper, arXiv, code and video links.
 - A link set to `null` in `publications.yaml` (for example `paper: null`) never gets a button, even when the project page has that link.
 - A page hosted elsewhere (its own organization) also needs `external: <URL>`; the card then opens that URL ("Project page ↗").
+- `page_off: true` switches a project page off while it is down: the card opens the paper instead, and keeps the thumbnail and links. Delete the line once the page is back.
 - An accepted paper with nothing public yet may have no `links` and no `thumbnail`: the card shows title, authors and venue, and opens nothing. It cannot be `selected`, and once it has a link it needs a thumbnail.
 - Either way, the title and venue in `project.json` must match `publications.yaml`, or the build reports `project-mismatch`. A preprint has no venue here, so only its title is compared.
 - With `--preview` only, projects whose venue is "Under review" appear in a "Draft (not public)" group.
@@ -64,6 +65,7 @@ A paper with its own project page names its repo in `publications.yaml` (`repo: 
 - When a paper under review gets an arXiv preprint and its title does not contain its short name, remove the short name from `.private-names` by hand. A name that is part of a listed paper's title is dropped automatically.
 - A paper under review appears only as a preprint: title, authors and a "Preprint <year>" badge, plus its arXiv link once it has one (without links the card opens nothing). Once its project page is public (`repo`, `external` and `public: true`), the card also shows that page's thumbnail and links and opens the page. Until then do not give it `repo`, so its private page is never linked.
 - Do not give a preprint a venue.
+- A preprint with a `year` and an arXiv link is listed under that year; any other preprint is listed first, under "Preprints".
 - Never write a phone number or birth date in any page; they exist only inside the CV PDF.
 - The site, PDFs included, must not say "under review", "under submission" or "submitted to".
 - Do not create a top-level folder in `docs/` named after any project repo, public or not: `/<Repo>/` belongs to that repo's own Pages site.

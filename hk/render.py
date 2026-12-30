@@ -172,21 +172,26 @@ def build_site(repo_root: Path, out: Path, *, preview: bool = False,
     render(env, "home.html", out / "index.html", **base,
            title=f"{profile.name} · {profile.eyebrow}", description=profile.description,
            path="/", page="home", body_class="home", photo=photo, selected=selected,
+           interests=content.cv.interests,
            about=Markup(inline_markup(profile.about)) if profile.about else "", news=content.news,
            person_json=_person_json(content))
     report.pages.append("/")
 
-    # Publications: preprints first, then years newest first
+    # Publications: preprints first, then years newest first. A preprint already out on arXiv, with a year, is
+    # dated: it goes with its year.
+    def undated(c: Card) -> bool:
+        return c.paper.status == "preprint" and not (c.paper.year and c.links.get("arxiv"))
+
     def pub_item(c: Card):
         return c, (thumb(c) if c.thumbnail else None), authors_html(c.paper, short=False)
 
     groups = []
-    preprints = [pub_item(c) for c in cards if c.paper.status == "preprint"]
+    preprints = [pub_item(c) for c in cards if undated(c)]
     if preprints:
         groups.append(("Preprints", preprints))
-    published = [c for c in cards if c.paper.status != "preprint"]
-    for y in sorted({c.paper.year for c in published}, reverse=True):
-        groups.append((str(y), [pub_item(c) for c in published if c.paper.year == y]))
+    dated = [c for c in cards if not undated(c)]
+    for y in sorted({c.paper.year for c in dated}, reverse=True):
+        groups.append((str(y), [pub_item(c) for c in dated if c.paper.year == y]))
     drafts = [(d, authors_html(d, short=False))
               for d in preview_drafts(pages_root, {p.title for p in content.papers})] if preview else []
     scholar = next((l for l in profile.links if l.icon == "scholar"), None)
@@ -197,8 +202,8 @@ def build_site(repo_root: Path, out: Path, *, preview: bool = False,
            scholar=scholar, equal=equal)
     report.pages.append("/publications/")
 
-    # preprints first (in publications.yaml order), then year newest first; sorted() keeps the order within a year
-    cv_pubs = sorted(cards, key=lambda c: (0, 0) if c.paper.status == "preprint" else (1, -c.paper.year))
+    # the same order as Publications; sorted() keeps the order within a year
+    cv_pubs = sorted(cards, key=lambda c: (0, 0) if undated(c) else (1, -c.paper.year))
     render(env, "cv.html", out / "cv/index.html", **base,
            title=f"CV · {profile.name}", description=f"Curriculum vitae of {profile.name}.",
            path="/cv/", page="cv", body_class="", cv=content.cv,

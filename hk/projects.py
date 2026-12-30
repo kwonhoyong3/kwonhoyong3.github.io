@@ -77,13 +77,13 @@ def read_project(pages_root: Path, repo: str) -> ProjectInfo | None:
 
 
 def _destination(paper: Paper, project: ProjectInfo | None, links: dict[str, str]) -> tuple[str, bool, str]:
-    if paper.external:
+    if paper.external and not paper.page_off:
         return paper.external, True, "Project page ↗"
     if paper.status == "preprint":
         if links.get("arxiv"):
             return links["arxiv"], True, "arXiv ↗"
         return "", False, ""    # title, authors and year only: the card opens nothing
-    if paper.repo and project and project.live:
+    if paper.repo and project and project.live and not paper.page_off:
         return f"/{paper.repo}/", False, "Project page →"
     url = links.get("arxiv") or links.get("paper")
     if not url and not links and not paper.selected:

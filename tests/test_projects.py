@@ -65,6 +65,18 @@ def test_external_project_page(tmp_content, tmp_path):
     assert (c.href, c.dest, c.external) == ("https://andyj1.github.io/mdm/", "Project page ↗", True)
 
 
+def test_page_off_opens_the_paper(tmp_content, tmp_path):
+    """page_off: the card opens the paper but keeps the page's thumbnail."""
+    for external in ("", "https://zz.example.org/"):
+        content, pr = prep(tmp_content, tmp_path, external=external, page_off=True)
+        folder = make_project(pr, "DINOde")
+        c = card(content, pr)
+        assert c.href == content.papers[0].links["arxiv"]
+        assert c.dest == "Paper ↗" and c.external and c.thumbnail == folder / "thumb.png"
+        content, pr = prep(tmp_content, tmp_path, external=external, page_off=False)
+        assert card(content, pr).dest.startswith("Project page")
+
+
 def test_preprint_card(tmp_content, tmp_path):
     root, patch = tmp_content
     patch(0, status="preprint", venue="", year=None, thumbnail="", selected=False, repo="")
