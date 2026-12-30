@@ -152,8 +152,8 @@ img{max-width:100%}
 .hero h1 .ko{font:500 .26em/1 var(--sans);letter-spacing:0;color:var(--muted);margin-left:.299em;vertical-align:.5em}
 .role{margin:0 0 24px;color:var(--ink-2)}
 .lede{font-size:clamp(18px,1.5vw,20px);line-height:1.6;letter-spacing:-.01em;max-width:31em;margin:0 0 32px}
-.role a,.lede a{color:var(--accent-ink);text-decoration:none}
-.role a:hover,.lede a:hover{color:var(--accent)}
+.role a,.lede a{text-decoration:none}   /* plain text until hovered or focused */
+.role a:hover,.lede a:hover,.role a:focus-visible,.lede a:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .status{margin:-14px 0 28px;font-size:14px;color:var(--ink-2)}
 .hero .links{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
 .hero .links a{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px;border:1px solid var(--rule);border-radius:999px;text-decoration:none;font-size:14px;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:border-color .2s,transform .2s}
