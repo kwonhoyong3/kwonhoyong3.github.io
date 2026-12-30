@@ -2,7 +2,7 @@
 {% macro entries(items) -%}
 {% for e in items %}
 <div class="entry"><span class="what">{{ e.what }}</span>{% if e.when %}<span class="when">{{ e.when }}</span>{% endif %}
-  {% if e.where %}<span class="where">{{ e.where }}</span>{% endif %}{% if e.detail %}<span class="detail">{{ e.detail }}</span>{% endif %}</div>
+  {% if e.where %}<span class="where">{{ e.where|inline }}</span>{% endif %}{% if e.detail %}<span class="detail">{{ e.detail }}</span>{% endif %}</div>
 {% endfor %}
 {%- endmacro %}
 {% block body %}

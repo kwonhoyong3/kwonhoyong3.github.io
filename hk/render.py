@@ -89,11 +89,13 @@ def replace_tree(new: Path, out: Path) -> None:
 
 
 def make_env(repo_root: Path) -> jinja2.Environment:
-    return jinja2.Environment(
+    env = jinja2.Environment(
         loader=jinja2.FileSystemLoader(Path(repo_root) / "templates"),
         autoescape=jinja2.select_autoescape(["html"]), keep_trailing_newline=True,
         trim_blocks=True, lstrip_blocks=True,
     )
+    env.filters["inline"] = lambda text: Markup(inline_markup(text))    # **bold** and [text](url)
+    return env
 
 
 def render(env: jinja2.Environment, template: str, out_file: Path, **ctx) -> None:

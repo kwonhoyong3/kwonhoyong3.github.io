@@ -12,7 +12,7 @@
     <div class="intro">
       <p class="eyebrow" data-avoid>{{ profile.eyebrow }}</p>
       <h1 data-avoid>{{ profile.name }}<span class="ko" lang="ko"> {{ profile.name_ko }}</span></h1>
-      <p class="role" data-avoid>{{ profile.role }}</p>
+      <p class="role" data-avoid>{{ profile.role|inline }}</p>
       <p class="lede" data-avoid>{{ profile.lede }}</p>
       {% if profile.status %}<p class="status" data-avoid>{{ profile.status }}</p>{% endif %}
       <ul class="links" data-avoid>

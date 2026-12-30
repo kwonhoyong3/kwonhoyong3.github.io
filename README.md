@@ -5,6 +5,7 @@ A small Python static-site builder. It reads `content/`, `media/` and `public/` 
 ## Where to edit
 
 - `content/profile.yaml`: name, job title, affiliation, bio, contact links and site URL.
+  `role` here and `where` in `cv.yaml` take `[text](url)` links and `**bold**`.
 - `content/news.yaml`: news items shown on Home, newest first.
 - `content/publications.yaml`: every paper (published or preprint), its links (`paper`, `proceeding`, `supp`, `arxiv`, `code`, `video`), and which ones are selected for Home.
 - `content/cv.yaml`: CV sections and the name of the CV PDF.

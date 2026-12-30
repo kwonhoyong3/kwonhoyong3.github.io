@@ -185,3 +185,12 @@ def test_ditta_card_opens_its_project_page(site):
     title = "Bootstrapping Video Semantic Segmentation Model via Distillation-assisted Test-Time Adaptation"
     anchors = [a for a in find_all(html, "a") if a.text == title]
     assert anchors and all(a.attrs["href"] == "https://ditta-cvpr26.github.io/" for a in anchors)
+
+
+def test_lab_links(site):
+    """The lab is linked in the Home intro and in the CV's Ph.D. and M.S. entries."""
+    home = (site / "index.html").read_text(encoding="utf-8")
+    role = find_all(home, "p", "role")[0]
+    assert role.text == "Robotics Program · Visual Intelligence Lab (VILab)"
+    lab = '<a href="https://vi.kaist.ac.kr" target="_blank" rel="noopener">Visual Intelligence Lab (VILab)</a>'
+    assert home.count(lab) == 1 and page(site, "cv").count(lab) == 2
