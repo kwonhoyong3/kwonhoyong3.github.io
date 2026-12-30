@@ -112,7 +112,7 @@ def test_link_pills(site):
     assert pills("Phase Concentration") == ["Paper", "Proceeding", "Supp", "Code"]
     assert pills("Diffusion-Guided") == ["Paper", "Proceeding", "Supp", "Code"]
     assert pills("DINOde") == ["Proceeding", "arXiv", "Code"]
-    assert pills("Multimodal Distribution") == ["Paper", "Supp", "arXiv", "Code", "Project page"]
+    assert pills("Multimodal Distribution") == ["Project page", "Paper", "Supp", "arXiv", "Code"]
 
 
 def test_topics_stay_whole(site):

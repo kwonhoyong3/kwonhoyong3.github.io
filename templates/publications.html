@@ -37,11 +37,11 @@
           <p class="authors">{{ authors }}</p>
           <div class="meta">{% if c.paper.status == "preprint" %}<span class="badge">Preprint{% if c.paper.year %} {{ c.paper.year }}{% endif %}</span>{% else %}<span class="venue">{{ c.paper.venue }}</span>{% endif %}</div>
           <div class="links">
+            {% if c.dest == "Project page" %}<a class="res" href="{{ c.href }}"{% if c.external %} target="_blank" rel="noopener"{% endif %}>Project page</a>{% endif %}
             {% for key, name in (("paper", "Paper"), ("proceeding", "Proceeding"), ("supp", "Supp"), ("arxiv", "arXiv"), ("code", "Code"), ("video", "Video")) %}
             {% if c.links.get(key) and (img or key == "arxiv") %}{{ res(name, c.links[key]) }}
             {% endif %}
             {% endfor %}
-            {% if c.dest == "Project page" %}<a class="res" href="{{ c.href }}"{% if c.external %} target="_blank" rel="noopener"{% endif %}>Project page</a>{% endif %}
           </div>
         </div>
       </article>
