@@ -17,14 +17,14 @@ PREPRINT = {"id": "zz", "title": "A Made-Up Preprint About Nothing", "authors": 
 
 def test_year_groups(site):
     html = page(site, "publications")
-    assert [h.text for h in find_all(html, "h2")] == ["Preprints", "2026", "2025", "2024"]
+    assert [h.text for h in find_all(html, "h2")] == ["Preprints", "2027", "2026", "2025", "2024"]
     assert find_all(html, "h1")[0].text == "Publications"
 
 
 def test_preprints_first_and_minimal(tmp_content_site):
     html = page(tmp_content_site(extra_papers=[PREPRINT]), "publications")
     heads = [h.text for h in find_all(html, "h2")]
-    assert heads == ["Preprints", "2026", "2025", "2024"]
+    assert heads == ["Preprints", "2027", "2026", "2025", "2024"]
     group = html.split('<section class="year">', 2)[1]
     assert "<img" not in group and 'class="venue"' not in group
     card = next(c for c in group.split('<article class="pub')[1:] if PREPRINT["title"] in c)
@@ -160,11 +160,11 @@ def test_cv_order(tmp_content_site):
     old = {"id": "old", "title": "An Older Paper", "authors": ["Hoyong Kwon"], "status": "published",
            "venue": "CVPR 2023", "year": 2023, "thumbnail": "media/thumbs/mdm.png",
            "links": {"paper": "https://example.org/old.pdf"}}
-    new = {**old, "id": "new", "title": "A Newer Paper", "venue": "CVPR 2027", "year": 2027,
+    new = {**old, "id": "new", "title": "A Newer Paper", "venue": "CVPR 2028", "year": 2028,
            "links": {"paper": "https://example.org/new.pdf"}}
     html = page(tmp_content_site(extra_papers=[old, PREPRINT, new]), "cv")
     ul = html.split('<ul class="compact">', 1)[1].split("</ul>", 1)[0]
-    # an entry's title is its link, or plain text (span.t) for a preprint without links
+    # an entry's title is its link, or plain text (span.t) for a paper without links
     listed = [(find_all(li, "a") or find_all(li, "span", "t"))[0].text for li in ul.split("<li>")[1:]]
     real = yaml.safe_load((REPO / "content/publications.yaml").read_text(encoding="utf-8"))
     real_pre = [p["title"] for p in real if p["status"] == "preprint"]

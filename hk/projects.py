@@ -86,6 +86,8 @@ def _destination(paper: Paper, project: ProjectInfo | None, links: dict[str, str
     if paper.repo and project and project.live:
         return f"/{paper.repo}/", False, "Project page →"
     url = links.get("arxiv") or links.get("paper")
+    if not url and not links and not paper.selected:
+        return "", False, ""    # accepted, nothing public yet: the card opens nothing
     if not url:
         raise ContentError(f"publications.yaml: {paper.id}: no destination "
                            "(no live project page, arxiv or paper link)")
@@ -108,7 +110,7 @@ def resolve_cards(content: Content, pages_root: Path) -> tuple[Card, ...]:
             thumb = live.thumbnail if live else None
         else:
             thumb = (live.thumbnail if live else None) or p.thumbnail
-            if thumb is None:
+            if thumb is None and (p.selected or links):   # only a paper with nothing public yet may lack one
                 raise ContentError(f"publications.yaml: {p.id}: no thumbnail")
         cards.append(Card(p, href, external, dest, thumb, links))
     return tuple(cards)

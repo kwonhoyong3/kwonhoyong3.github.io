@@ -13,6 +13,12 @@
   links:
     paper: null   # no Paper button (the project page's paper link is the arXiv PDF)
     arxiv: https://arxiv.org/abs/2610.08142
+- id: scene-decide
+  title: "Let the Scene Decide: Retrieval-Augmented 3D Reasoning Segmentation"
+  authors: ["Jihun Kim", "Hyun-Kurl Jang", "Yuhwan Jeong", "Hoyong Kwon", "Kuk-Jin Yoon"]
+  status: published
+  venue: ICLR 2027
+  year: 2027
 - id: dinode
   title: "DINOde: Continuous Vision-Text Alignment for Open-Vocabulary Semantic Segmentation"
   authors: ["Sung-Hoon Yoon*", "Hoyong Kwon*", "Changgyoon Oh*", "Kuk-Jin Yoon"]

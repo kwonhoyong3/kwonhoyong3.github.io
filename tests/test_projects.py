@@ -109,6 +109,17 @@ def test_preprint_without_links_opens_nothing(tmp_content, tmp_path):
     assert (c.href, c.dest, c.external, c.links, c.thumbnail) == ("", "", False, {}, None)
 
 
+def test_accepted_paper_with_nothing_public_opens_nothing(tmp_content, tmp_path):
+    root, patch = tmp_content
+    patch(0, status="published", thumbnail="", selected=False, repo="", links={})
+    patch(3, selected=True)
+    c = card(load_content(root), tmp_path / "pages")
+    assert (c.href, c.dest, c.external, c.links, c.thumbnail) == ("", "", False, {}, None)
+    patch(0, links={"arxiv": "https://arxiv.org/abs/1"})
+    with pytest.raises(ContentError, match="no thumbnail"):
+        resolve_cards(load_content(root), tmp_path / "pages")
+
+
 def test_no_destination_is_an_error(tmp_content, tmp_path):
     content, pr = prep(tmp_content, tmp_path, id="dinode", links={})
     with pytest.raises(ContentError, match="dinode: no destination"):

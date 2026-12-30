@@ -50,6 +50,7 @@ A paper with its own project page names its repo in `publications.yaml` (`repo: 
 - `public: true`: the card links to `/<Repo>/` ("Project page →") and uses that page's thumbnail and its paper, arXiv, code and video links.
 - A link set to `null` in `publications.yaml` (for example `paper: null`) never gets a button, even when the project page has that link.
 - A page hosted elsewhere (its own organization) also needs `external: <URL>`; the card then opens that URL ("Project page ↗").
+- An accepted paper with nothing public yet may have no `links` and no `thumbnail`: the card shows title, authors and venue, and opens nothing. It cannot be `selected`, and once it has a link it needs a thumbnail.
 - Either way, the title and venue in `project.json` must match `publications.yaml`, or the build reports `project-mismatch`. A preprint has no venue here, so only its title is compared.
 - With `--preview` only, projects whose venue is "Under review" appear in a "Draft (not public)" group.
 

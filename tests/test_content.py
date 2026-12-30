@@ -7,9 +7,9 @@ from hk.content import ContentError, inline_markup, load_content, short_name
 def test_loads_repo_content():
     c = load_content(REPO)
     assert c.profile.name == "Hoyong Kwon" and c.profile.name_ko == "권호용"
-    assert [p.id for p in c.papers] == ["chabi", "pipo", "dinode", "mdm", "ditta", "dctta", "pcss", "dig", "cti"]
+    assert [p.id for p in c.papers] == ["chabi", "pipo", "scene-decide", "dinode", "mdm", "ditta", "dctta", "pcss", "dig", "cti"]
     assert [p.id for p in c.papers if p.selected] == ["dinode", "mdm", "pcss"]
-    assert c.news[0].date == "2026-10" and len(c.news) == 5
+    assert c.news[0].date == "2026-12" and len(c.news) == 6
 
 
 def test_author_flags():
