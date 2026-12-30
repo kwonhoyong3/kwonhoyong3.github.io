@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DC-TTA: Divide-and-Conquer Framework for Test-Time Adaptation of Interactive Segmentation</title>
+  <meta name="description" content="DC-TTA adapts SAM to each image at test time: it divides the user's clicks into coherent units, adapts a separate model for each unit, and merges the adapted models into one predictor.">
+  <meta property="og:title" content="DC-TTA: Divide-and-Conquer Framework for Test-Time Adaptation of Interactive Segmentation">
+  <meta property="og:image" content="https://kwonhoyong3.github.io/DCTTA/media/thumbnail.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:description" content="DC-TTA adapts SAM to each image at test time: it divides the user's clicks into coherent units, adapts a separate model for each unit, and merges the adapted models into one predictor.">
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+  <header class="kit-header kit-container kit-container--wide">
+    <h1 class="kit-title">DC-TTA: Divide-and-Conquer Framework<span class="kit-subtitle">for Test-Time Adaptation of Interactive Segmentation</span></h1>
+    <p class="kit-venue">ICCV 2025</p>
+    <p class="kit-authors">
+      <a href="https://jihun1998.github.io/">Jihun Kim</a><sup>1*</sup>,
+      <a href="https://kwonhoyong3.github.io/">Hoyong Kwon</a><sup>1*</sup>,
+      <a href="https://fovlab.cau.ac.kr/">Hyeokjun Kweon</a><sup>2*</sup>,
+      <a href="https://wooseong97.github.io/">Wooseong Jeong</a><sup>1</sup>,
+      <a href="https://vi.kaist.ac.kr/">Kuk-Jin Yoon</a><sup>1</sup>
+    </p>
+    <p class="page-affil"><sup>1</sup>KAIST&ensp;&ensp;<sup>2</sup>Chung-Ang University&ensp;&ensp;<sup>*</sup>Equal contribution</p>
+    <ul class="kit-links">
+      <li><a class="kit-btn" href="https://openaccess.thecvf.com/content/ICCV2025/papers/Kim_DC-TTA_Divide-and-Conquer_Framework_for_Test-Time_Adaptation_of_Interactive_Segmentation_ICCV_2025_paper.pdf">Paper</a></li>
+      <li><a class="kit-btn" href="https://openaccess.thecvf.com/content/ICCV2025/supplemental/Kim_DC-TTA_Divide-and-Conquer_Framework_ICCV_2025_supplemental.zip">Supplementary</a></li>
+      <li><a class="kit-btn" href="https://arxiv.org/abs/2506.23104">arXiv</a></li>
+      <li><a class="kit-btn" href="https://github.com/jihun1998/DCTTA">Code</a></li>
+      <li><a class="kit-btn" href="#bibtex">BibTeX</a></li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="kit-container kit-container--wide">
+      <figure class="kit-figure">
+        <video class="page-hero" data-hero data-autoplay autoplay muted loop playsinline controls preload="auto" poster="media/hero/hero.jpg" data-phone-poster="media/hero/hero-phone.jpg" aria-label="DC-TTA on a CAMO image of white birds in snow: each positive click joins the segmentation unit whose mask it overlaps or starts a new one, each unit adapts its own copy of SAM, and the units are merged into one model; a small inset shows SAM with the same clicks">
+          <source media="(max-width: 600px)" src="media/hero/hero-phone.mp4" type="video/mp4">
+          <source src="media/hero/hero.mp4" type="video/mp4">
+        </video>
+        <figcaption>Clicks are divided into segmentation units; each unit adapts its own copy of SAM, and the units are merged into one model. Real outputs of the paper code on a CAMO image; the inset shows SAM with the same clicks.</figcaption>
+      </figure>
+    </div>
+
+    <div class="kit-container">
+      <p class="page-tldr">DC-TTA adapts SAM to each image at test time: it divides the user's clicks into coherent units, adapts a separate model for each unit, and merges the adapted models into one predictor.</p>
+    </div>
+
+    <section class="kit-section kit-container" id="abstract">
+      <h2>Abstract</h2>
+      <!-- abstract:start -->
+<p>Interactive segmentation (IS) allows users to iteratively refine object boundaries with minimal cues, such as positive and negative clicks. While the Segment Anything Model (SAM) has garnered attention in the IS community for its promptable segmentation capabilities, it often struggles in specialized domains or when handling complex scenarios (e.g., camouflaged or multi-part objects). To overcome these challenges, we propose DC-TTA, a novel test-time adaptation (TTA) framework that adapts SAM on a per-sample basis by leveraging user interactions as supervision. Instead of forcing a single model to incorporate all user clicks at once, DC-TTA partitions the clicks into more coherent subsets, each processed independently via TTA with a separated model. This Divide-and-Conquer strategy reduces conflicts among diverse cues and enables more localized updates. Finally, we merge the adapted models to form a unified predictor that integrates the specialized knowledge from each subset. Experimental results across various benchmarks demonstrate that DC-TTA significantly outperforms SAM&#x27;s zero-shot results and conventional TTA methods, effectively handling complex tasks such as camouflaged object segmentation with fewer interactions and improved accuracy. The code is available at <a href="https://github.com/jihun1998/DCTTA">https://github.com/jihun1998/DCTTA</a>.</p>
+<!-- abstract:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="motivation">
+      <h2>Motivation</h2>
+      <figure class="kit-figure page-figure-narrow">
+        <a href="media/fig1.jpg"><img src="media/fig1.jpg" width="991" height="955" alt="Figure 1: (a) naive SAM, (b) naive test-time adaptation that handles all clicks at once, (c) DC-TTA, which partitions the clicks into units, adapts each and merges them"></a>
+        <figcaption>Figure 1. Motivation of DC-TTA. (a) Naïve SAM struggles with complex cases. (b) Standard TTA for SAM fails to fully leverage user clicks, as it processes all clicks at once in a monolithic manner. (c) DC-TTA adopts a Divide-and-Conquer strategy, effectively handling clicks by updating specialized units for coherent click sets before merging them into a unified segmentation.</figcaption>
+      </figure>
+      <p>While SAM performs well in straightforward cases, its effectiveness diminishes when dealing with complex structures, such as camouflaged or multi-part objects (Fig. 1a). Test-time adaptation refines the model at inference time with the user's clicks (Fig. 1b), but it updates a single model to integrate all user clicks at once.</p>
+      <p>While the set of all clicks collectively defines the correct segmentation mask, each click may target a distinct region, sometimes different semantic parts or even different objects, which may induce conflicting signals when interpreted by the model. DC-TTA therefore partitions the clicks into coherent subsets and adapts a separate model for each (Fig. 1c).</p>
+    </section>
+
+    <section class="kit-section kit-container" id="method">
+      <h2>Method</h2>
+      <figure class="kit-figure">
+        <a href="media/fig4.jpg"><img src="media/fig4.jpg" width="2059" height="697" alt="Figure 4: overview of DC-TTA, from click assignment to segmentation units, through per-unit test-time adaptation, to model merging"></a>
+        <figcaption>Figure 4. Overview of DC-TTA. User clicks are assigned to segmentation units (left). Each unit is then adapted via TTA, updating its mask and model (center). Finally, the masks and models of all units are aggregated at the pixel and parameter level, respectively (right).</figcaption>
+      </figure>
+      <p><strong>Divide.</strong> A segmentation unit holds a subset of positive clicks, its predicted mask and its own adapted model. A new positive click is predicted on its own (with the negative clicks); if that mask overlaps the mask of a unit, the click joins the unit, otherwise it starts a new unit. Negative clicks are constraints applied to every unit, and a global unit that encompasses all clicks preserves the overall context.</p>
+      <p><strong>Conquer.</strong> Each unit's model is updated independently through test-time adaptation on its own clicks: the mask inferred with the new click serves as a pseudo ground truth for the previous mask, together with a pixel loss at the clicked locations. Only SAM's prompt encoder and mask decoder are optimized, for one iteration with AdamW.</p>
+      <p><strong>Merge.</strong> The masks of the units are combined by a pixel-wise union, and their models at the parameter level with task vectors, θ<sub>merged</sub> = θ<sub>0</sub> + γτ<sub>0</sub> + γ<sup>2</sup>Σ<sub>k</sub>τ<sub>k</sub> (γ = 0.7). A final fine-tuning step on the aggregated mask stabilizes the merged model, which produces the segmentation.</p>
+    </section>
+
+    <section class="kit-section kit-container" id="experiments">
+      <h2>Experiments</h2>
+      <p>DC-TTA is evaluated on eight interactive segmentation benchmarks with SAM ViT-B. NoC<sub>T</sub> is the average number of clicks needed to reach an IoU of T, and FR the percentage of samples that do not reach it within 20 clicks; lower is better for both.</p>
+      <!-- table1:start -->
+<figure class="kit-figure page-table">
+<figcaption>Table 1. Performance comparison on eight IS benchmarks (NoC and FR at 85% and 90% IoU with 20 clicks). The proposed DC-TTA consistently achieves lower NoC and FR values than the baselines, demonstrating its effectiveness in handling challenging IS tasks.</figcaption>
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th rowspan="2">Method</th><th colspan="4">CAMO</th><th colspan="4">COD10k</th><th colspan="4">TRASHCAN</th><th colspan="4">ISTD</th></tr>
+<tr><th>NoC<sub>85</sub></th><th>FR<sub>85</sub></th><th>NoC<sub>90</sub></th><th>FR<sub>90</sub></th><th>NoC<sub>85</sub></th><th>FR<sub>85</sub></th><th>NoC<sub>90</sub></th><th>FR<sub>90</sub></th><th>NoC<sub>85</sub></th><th>FR<sub>85</sub></th><th>NoC<sub>90</sub></th><th>FR<sub>90</sub></th><th>NoC<sub>85</sub></th><th>FR<sub>85</sub></th><th>NoC<sub>90</sub></th><th>FR<sub>90</sub></th></tr>
+</thead>
+<tbody>
+<tr><td>Baseline (SAM)</td><td>6.88</td><td>12.40</td><td>10.45</td><td>31.20</td><td>7.88</td><td>24.93</td><td>11.43</td><td>45.21</td><td>9.06</td><td>26.06</td><td>13.30</td><td>52.29</td><td>9.33</td><td>27.17</td><td>11.57</td><td>41.02</td></tr>
+<tr><td>TENT</td><td>6.80</td><td>12.40</td><td>10.42</td><td>32.80</td><td>7.89</td><td>25.27</td><td>11.44</td><td>45.06</td><td>9.08</td><td>26.21</td><td>13.31</td><td>52.43</td><td>9.29</td><td>27.06</td><td>11.57</td><td>40.53</td></tr>
+<tr><td>AdaptSAM</td><td>6.77</td><td>11.60</td><td>10.25</td><td>30.00</td><td>7.78</td><td>24.14</td><td>11.28</td><td>43.88</td><td>8.83</td><td>23.51</td><td>13.08</td><td>49.33</td><td>9.18</td><td>25.94</td><td>11.41</td><td>39.30</td></tr>
+<tr><td>DC-only</td><td>6.72</td><td>11.60</td><td>10.20</td><td>30.4</td><td>7.55</td><td>22.90</td><td>11.11</td><td>42.50</td><td>9.01</td><td>25.35</td><td>13.24</td><td>51.26</td><td>8.90</td><td>22.99</td><td>11.12</td><td>35.78</td></tr>
+<tr class="kit-ours"><td>Ours</td><td><strong>6.41</strong></td><td><strong>9.60</strong></td><td><strong>9.58</strong></td><td><strong>25.60</strong></td><td><strong>7.42</strong></td><td><strong>21.62</strong></td><td><strong>10.80</strong></td><td><strong>39.73</strong></td><td><strong>7.89</strong></td><td><strong>17.13</strong></td><td><strong>12.05</strong></td><td><strong>38.80</strong></td><td><strong>8.66</strong></td><td><strong>21.44</strong></td><td><strong>10.88</strong></td><td><strong>34.87</strong></td></tr>
+</tbody>
+</table>
+</div>
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th rowspan="2">Method</th><th colspan="4">Berkeley</th><th colspan="4">DAVIS</th><th colspan="4">COCOMVal</th><th colspan="4">PascalVOC</th></tr>
+<tr><th>NoC<sub>85</sub></th><th>FR<sub>85</sub></th><th>NoC<sub>90</sub></th><th>FR<sub>90</sub></th><th>NoC<sub>85</sub></th><th>FR<sub>85</sub></th><th>NoC<sub>90</sub></th><th>FR<sub>90</sub></th><th>NoC<sub>85</sub></th><th>FR<sub>85</sub></th><th>NoC<sub>90</sub></th><th>FR<sub>90</sub></th><th>NoC<sub>85</sub></th><th>FR<sub>85</sub></th><th>NoC<sub>90</sub></th><th>FR<sub>90</sub></th></tr>
+</thead>
+<tbody>
+<tr><td>Baseline (SAM)</td><td>1.80</td><td>0.00</td><td>2.41</td><td>1.00</td><td>4.21</td><td>9.57</td><td>5.38</td><td>15.07</td><td>3.01</td><td>3.25</td><td>4.84</td><td>10.38</td><td>2.64</td><td>1.81</td><td>3.12</td><td>3.04</td></tr>
+<tr><td>TENT</td><td><strong>1.77</strong></td><td>0.00</td><td>2.41</td><td>1.00</td><td>4.22</td><td>9.57</td><td>5.39</td><td>15.36</td><td>3.01</td><td>3.13</td><td>4.90</td><td>11.00</td><td>2.64</td><td>1.81</td><td>3.11</td><td>2.99</td></tr>
+<tr><td>AdaptSAM</td><td><strong>1.77</strong></td><td>0.00</td><td>2.29</td><td><strong>0.00</strong></td><td>4.16</td><td>9.28</td><td>5.39</td><td>15.07</td><td>2.97</td><td>2.88</td><td>4.71</td><td>9.25</td><td>2.62</td><td>1.70</td><td>3.08</td><td>2.69</td></tr>
+<tr><td>DC-only</td><td>1.79</td><td>0.00</td><td>2.32</td><td>1.00</td><td>4.11</td><td>9.28</td><td>5.36</td><td>15.07</td><td>3.02</td><td>3.38</td><td>4.78</td><td>10.13</td><td>2.59</td><td>1.55</td><td>3.06</td><td>2.63</td></tr>
+<tr class="kit-ours"><td>Ours</td><td>1.80</td><td>0.00</td><td><strong>2.17</strong></td><td><strong>0.00</strong></td><td><strong>4.07</strong></td><td><strong>8.99</strong></td><td><strong>5.26</strong></td><td><strong>15.07</strong></td><td><strong>2.71</strong></td><td><strong>0.88</strong></td><td><strong>4.22</strong></td><td><strong>5.00</strong></td><td><strong>2.54</strong></td><td><strong>1.08</strong></td><td><strong>2.99</strong></td><td><strong>1.99</strong></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+<!-- table1:end -->
+      <div class="page-demo" id="demo">
+        <h3>Click by click</h3>
+        <p class="page-demo-note">Pick an example. SAM and DC-TTA each receive the clicks of the paper's evaluation protocol: every next click goes to the centre of the model's own largest error, until 90% IoU or 20 clicks. These are the paper code's recorded results, replayed click by click; Table 1 has the quantitative results.</p>
+        <div class="page-demo-bar">
+          <span class="page-demo-label">Selected examples</span>
+          <div class="kit-choices" data-images role="group" aria-label="Example images"></div>
+        </div>
+        <div class="page-demo-panels">
+          <figure class="page-demo-panel" data-panel="sam">
+            <figcaption><span class="page-demo-name">SAM</span><span class="page-demo-iou" data-iou>IoU –</span></figcaption>
+            <div class="page-demo-stage">
+              <canvas aria-label="SAM's mask and clicks under the paper protocol" width="1" height="1"></canvas>
+              <span class="page-demo-count" data-count data-state="running" hidden></span>
+            </div>
+          </figure>
+          <figure class="page-demo-panel" data-panel="dctta">
+            <figcaption><span class="page-demo-name">DC-TTA (ours)</span><span class="page-demo-iou" data-iou>IoU –</span></figcaption>
+            <div class="page-demo-stage">
+              <canvas aria-label="DC-TTA's mask, coloured by segmentation unit, and clicks under the paper protocol" width="1" height="1"></canvas>
+              <span class="page-demo-count" data-count data-state="running" hidden></span>
+            </div>
+            <ul class="page-demo-units" data-units aria-label="Segmentation units"></ul>
+          </figure>
+        </div>
+        <p class="page-demo-status" data-status aria-live="polite">The examples play when this section comes into view.</p>
+        <p class="page-demo-noc" data-noc hidden></p>
+        <svg class="page-demo-chart" data-chart viewBox="0 0 400 132" role="img" aria-label="IoU after each click: SAM and DC-TTA"></svg>
+        <noscript><p class="page-demo-note">The examples need JavaScript.</p></noscript>
+      </div>
+      <!-- table3:start -->
+<figure class="kit-figure page-table">
+<figcaption>Table 3. Results of applying DC-TTA on the existing IS methods (20-click setting). When integrated with existing IS frameworks (RITM, FocalClick, and MFP), DC-TTA consistently lowers both NoC90 and FR90.</figcaption>
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th rowspan="2">Method</th><th colspan="2">CAMO</th><th colspan="2">COD10k</th></tr>
+<tr><th>NoC<sub>90</sub></th><th>FR<sub>90</sub></th><th>NoC<sub>90</sub></th><th>FR<sub>90</sub></th></tr>
+</thead>
+<tbody>
+<tr><td>RITM <span class="page-venue">ICIP22</span></td><td>10.51</td><td>20.00</td><td>12.02</td><td>40.38</td></tr>
+<tr class="kit-ours"><td>RITM+Ours</td><td><strong>9.83</strong></td><td><strong>18.40</strong></td><td><strong>11.52</strong></td><td><strong>37.96</strong></td></tr>
+<tr><td>FocalClick <span class="page-venue">CVPR22</span></td><td>7.66</td><td>13.20</td><td>12.26</td><td>46.84</td></tr>
+<tr class="kit-ours"><td>FocalClick+Ours</td><td><strong>7.40</strong></td><td>13.20</td><td><strong>12.20</strong></td><td><strong>46.45</strong></td></tr>
+<tr><td>MFP <span class="page-venue">CVPR24</span></td><td>7.06</td><td>11.60</td><td>11.86</td><td>44.92</td></tr>
+<tr class="kit-ours"><td>MFP+Ours</td><td><strong>6.92</strong></td><td>11.60</td><td><strong>11.81</strong></td><td><strong>44.27</strong></td></tr>
+</tbody>
+</table>
+</div>
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th rowspan="2">Method</th><th colspan="2">TRASHCAN</th><th colspan="2">ISTD</th></tr>
+<tr><th>NoC<sub>90</sub></th><th>FR<sub>90</sub></th><th>NoC<sub>90</sub></th><th>FR<sub>90</sub></th></tr>
+</thead>
+<tbody>
+<tr><td>RITM <span class="page-venue">ICIP22</span></td><td>11.10</td><td>31.47</td><td>10.50</td><td>29.20</td></tr>
+<tr class="kit-ours"><td>RITM+Ours</td><td><strong>10.60</strong></td><td><strong>27.82</strong></td><td><strong>9.73</strong></td><td><strong>24.28</strong></td></tr>
+<tr><td>FocalClick <span class="page-venue">CVPR22</span></td><td>11.03</td><td>33.94</td><td>5.59</td><td>10.00</td></tr>
+<tr class="kit-ours"><td>FocalClick+Ours</td><td><strong>10.16</strong></td><td><strong>26.37</strong></td><td><strong>5.34</strong></td><td><strong>9.41</strong></td></tr>
+<tr><td>MFP <span class="page-venue">CVPR24</span></td><td>8.80</td><td>21.02</td><td>5.29</td><td>7.11</td></tr>
+<tr class="kit-ours"><td>MFP+Ours</td><td><strong>8.73</strong></td><td><strong>20.45</strong></td><td><strong>5.13</strong></td><td><strong>6.74</strong></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+<!-- table3:end -->
+      <figure class="kit-figure page-units page-figure-narrow">
+        <a href="media/fig7.jpg"><img src="media/fig7.jpg" width="990" height="377" alt="Figure 7: two images with their ground truth and the partial predictions of three segmentation units each"></a>
+        <figcaption>Figure 7. Segmentation units identified in DC-TTA. User clicks are partitioned into coherent subsets, each yielding a distinct partial prediction that aligns with the underlying object structure.</figcaption>
+      </figure>
+    </section>
+
+    <section class="kit-section kit-container" id="bibtex">
+      <h2>BibTeX</h2>
+      <div class="kit-bibtex">
+        <button class="kit-btn" data-copy="bibtex-text">Copy</button>
+        <!-- bibtex:start -->
+<pre id="bibtex-text">@InProceedings{Kim_2025_ICCV,
+    author    = {Kim, Jihun and Kwon, Hoyong and Kweon, Hyeokjun and Jeong, Wooseong and Yoon, Kuk-Jin},
+    title     = {DC-TTA: Divide-and-Conquer Framework for Test-Time Adaptation of Interactive Segmentation},
+    booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
+    month     = {October},
+    year      = {2025},
+    pages     = {23279-23289}
+}</pre>
+<!-- bibtex:end -->
+      </div>
+    </section>
+
+    <section class="kit-section kit-container" id="acknowledgements">
+      <h2>Acknowledgements</h2>
+      <!-- acknowledgements:start -->
+<p>This work was supported by the National Research Foundation of Korea(NRF) grant funded by the Korea government(MSIT) (NRF2022R1A2B5B03002636), the Institute of Information &amp; communications Technology Planning &amp; Evaluation (IITP) grant funded by the Korea government(MSIT) (No.RS-2024-00457882, AI Research Hub Project), and the MSIT(Ministry of Science and ICT), Korea, under the Graduate School of Metaverse Convergence support program (IITP-RS2024-00418847) supervised by the IITP(Institute for Information &amp; Communications Technology Planning &amp; Evaluation).</p>
+<!-- acknowledgements:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="credits">
+      <h2>Data and model credits</h2>
+      <p>Images: CAMO (T.-N. Le, T. V. Nguyen, Z. Nie, M.-T. Tran and A. Sugimoto, “Anabranch Network for Camouflaged Object Segmentation”, Computer Vision and Image Understanding 184, 2019), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> (<a href="licenses/CAMO-CC-BY-NC-SA-4.0.txt">licence text</a>). Images with masks drawn on them (the video and the click-by-click examples) are adaptations of CAMO images and are shared under the same licence. The paper's figures show images from the camouflaged object benchmarks the paper uses, CAMO and COD10K (D.-P. Fan et al., “Camouflaged Object Detection”, CVPR 2020).</p>
+      <p>Model: the masks in the video and the examples are outputs of the paper code with Segment Anything (SAM ViT-B, Meta AI, Apache License 2.0; <a href="https://github.com/facebookresearch/segment-anything">repository</a>). Font: Pretendard (SIL Open Font License 1.1, <a href="kit/fonts/OFL-Pretendard.txt">licence</a>). Details: <a href="licenses/README.md">licenses/README.md</a>.</p>
+    </section>
+  </main>
+
+  <footer class="kit-footer kit-container">
+    <p>DC-TTA, ICCV 2025</p>
+  </footer>
+
+  <script type="module">
+    import { initPage } from "./kit/page.js";
+    import { mountDemo } from "./js/demo.js";
+    initPage();
+    mountDemo(document.getElementById("demo"));
+  </script>
+</body>
+</html>

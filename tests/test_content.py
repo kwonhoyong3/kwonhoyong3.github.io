@@ -131,7 +131,8 @@ def test_cv_pdf_must_exist(tmp_content):
         load_content(root)
 
 
-def test_ditta_project_page():
-    """DiTTA's page lives on its own org site (DiTTA-CVPR26), like DINOde's: the card links there, not to /DiTTA/."""
-    p = next(p for p in load_content(REPO).papers if p.id == "ditta")
-    assert p.repo == "DiTTA" and p.external == "https://ditta-cvpr26.github.io/"
+def test_project_pages_are_hosted_here():
+    """Every paper with a project page of ours (repo) is served from /<Repo>/ on this site."""
+    papers = [p for p in load_content(REPO).papers if p.repo]
+    assert {p.repo for p in papers} == {"PIPO", "DINOde", "DiTTA", "DCTTA", "PCSS", "DiG", "CTI"}
+    assert not any(p.external or p.page_off for p in papers)

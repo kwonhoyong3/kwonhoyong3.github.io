@@ -14,6 +14,7 @@ from markupsafe import Markup, escape
 from hk.content import Content, Paper, inline_markup, load_content, short_name
 from hk.fonts import build_font, collect_text
 from hk.images import Img, og_image, webp_variants
+from hk.pages import copy_page, hosted_repos
 from hk.projects import Card, preview_drafts, resolve_cards
 
 PHOTO_WIDTHS = (270, 540)
@@ -234,8 +235,9 @@ def build_site(repo_root: Path, out: Path, *, preview: bool = False,
     for rel, target in (("about/index.html", "/"), ("about.html", "/"), ("resume/index.html", "/cv/")):
         render(env, "redirect.html", out / rel, site_url=base["site_url"], target=target)
 
+    hosted = hosted_repos(cards)
     # no <lastmod>: it is optional, and a build date would make every rebuild differ
-    urls = "".join(f"  <url><loc>{base['site_url']}{p}</loc></url>\n" for p in report.pages)
+    urls = "".join(f"  <url><loc>{base['site_url']}{p}</loc></url>\n" for p in report.pages + [f"/{r}/" for r in hosted])
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
@@ -245,4 +247,6 @@ def build_site(repo_root: Path, out: Path, *, preview: bool = False,
     report.font = build_font(repo_root / "static/fonts/PretendardVariable.woff2", out / FONT,
                              collect_text(sorted(out.rglob("*.html"))))
     shutil.copyfile(repo_root / "static/fonts/OFL-Pretendard.txt", fonts / "OFL.txt")
+    for repo in hosted:     # last: the pages bring their own fonts, so their text stays out of the site's font
+        copy_page(pages_root, repo, out, base["site_url"])
     return report

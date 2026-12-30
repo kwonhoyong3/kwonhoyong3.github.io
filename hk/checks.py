@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 # The privacy scans read every file as text except these binaries; PDFs are read through pdftotext.
 BINARY_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".avif", ".bmp", ".tif", ".tiff",
-               ".woff", ".woff2", ".ttf", ".otf"}
+               ".woff", ".woff2", ".ttf", ".otf", ".mp4", ".webm", ".bin"}
 PDFTOTEXT = "pdftotext"
 # A card image whose largest per-channel standard deviation is below this is a near-uniform placeholder.
 PLACEHOLDER_STDDEV = 4.0
@@ -172,7 +172,8 @@ def _scan_file(f: Path, rel: str, names: list[str], pii: list[str]) -> list[Issu
         text, needles = _fold(_read(f)), every
     if any(n in text for n in needles):
         issues.append(Issue("private", where, "a private string appears in the file"))
-    if REVIEW_WORDING.search(text):
+    licence = f.suffix.lower() == ".txt" and "licenses" in Path(rel).parts    # Apache 2.0 says "submitted to"
+    if not licence and REVIEW_WORDING.search(text):
         issues.append(Issue("review-wording", where, "mentions review or submission status"))
     return issues
 

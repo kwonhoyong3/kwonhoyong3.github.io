@@ -1,0 +1,330 @@
+/* DiTTA page additions on top of kit/kit.css (light only, kit tokens) */
+/* The main title is long (about 23 em): with the wide header and a smaller width-based size it is one line with room
+   to spare from about 650 px up; below that, balanced lines leave no word alone. */
+.kit-header .kit-title {
+  font-size: clamp(26px, 3.4vw, 40px);
+  text-wrap: balance;
+}
+.page-affil {
+  margin: var(--kit-s1) 0 0;
+  color: var(--kit-text-2);
+  font-size: 15px;
+}
+.page-tldr {
+  font-size: 18px;
+  line-height: 1.55;
+}
+.page-hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--kit-plane);
+}
+.page-caption {
+  margin: 0 0 var(--kit-s2);
+  color: var(--kit-text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.page-gain {
+  color: var(--kit-text-2);
+  font-size: 0.92em;
+}
+.kit-table td.page-ours-cell,
+.kit-table th.page-ours-cell {
+  background: var(--kit-plane);
+}
+.page-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.page-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--kit-plane);
+}
+
+/* charts: one SVG per width (SVG text scales with the drawing) */
+.page-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.page-chart-wide {
+  max-width: 640px;
+}
+.page-chart-narrow {
+  display: none;
+}
+@media (max-width: 600px) {
+  .page-chart-wide {
+    display: none;
+  }
+  .page-chart-narrow {
+    display: block;
+  }
+}
+.page-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: var(--kit-s2) 0;
+  padding: 0;
+  list-style: none;
+  color: var(--kit-text-2);
+  font-size: 14px;
+}
+.page-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.page-swatch {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+/* viewer */
+.page-chips {
+  margin: 0 0 var(--kit-s3);
+}
+.page-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--kit-s3);
+}
+.page-panels--3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.page-panel[hidden] {
+  display: none;
+}
+.page-panel .page-stage-label {
+  display: flex;
+  align-items: center;
+  gap: var(--kit-s2);
+  min-height: 26px;
+  margin: 0 0 var(--kit-s1);
+  font-size: 15px;
+  font-weight: 600;
+}
+.page-pill {
+  color: var(--kit-text-2);
+  font-size: 14px;
+  font-weight: 400;
+}
+.page-stage {
+  position: relative;
+  width: 100%;
+  background: var(--kit-plane);
+  touch-action: manipulation;
+}
+.page-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+.page-stage-note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--kit-surface);
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.page-stage-note[hidden] {
+  display: none;
+}
+.page-tip {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, calc(-100% - 14px));
+  padding: 6px 9px;
+  border: 1px solid var(--kit-rule);
+  background: var(--kit-surface);
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  max-width: calc(100% - 8px);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.page-tip div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.page-tip--below {
+  transform: translate(-50%, 14px);
+}
+.page-tip__k {
+  margin-right: 6px;
+  color: var(--kit-text-2);
+}
+.page-tip__k::after {
+  content: ":";
+}
+.page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kit-s2) var(--kit-s3);
+  margin: var(--kit-s3) 0 var(--kit-s2);
+  font-size: 14px;
+}
+.page-play {
+  min-width: 72px;
+}
+.page-speed {
+  font: inherit;
+}
+.page-frame {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: var(--kit-s2);
+}
+.page-slider {
+  flex: 1;
+  min-width: 0;
+}
+.page-readout {
+  color: var(--kit-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.page-tl-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--kit-text-2);
+  font-size: 14px;
+}
+.page-timeline {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin: 2px 0;
+  cursor: pointer;
+  touch-action: none;
+}
+.page-tl-warm {
+  fill: var(--kit-rule);
+}
+.page-tl-frozen {
+  fill: var(--kit-plane);
+}
+.page-tl-iss,
+.page-tl-ditta {
+  fill: none;
+  stroke-width: 2px;
+}
+.page-tl-iss {
+  stroke: var(--kit-muted);
+}
+.page-tl-ditta {
+  stroke: var(--kit-accent);
+}
+.page-tl-head {
+  stroke: var(--kit-text);
+  stroke-width: 2px;
+}
+.page-tl-legend {
+  margin: 0;
+  color: var(--kit-text-2);
+  font-size: 14px;
+}
+.page-key {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  margin: 0 5px 3px 0;
+  border-top: 2px solid;
+  vertical-align: middle;
+}
+.page-key--iss {
+  border-color: var(--kit-muted);
+}
+.page-key--ditta {
+  margin-left: 12px;
+  border-color: var(--kit-accent);
+}
+.page-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kit-s2) var(--kit-s4);
+  margin: var(--kit-s3) 0 var(--kit-s2);
+  font-size: 14px;
+}
+.page-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.page-viewer-legend li::before {
+  content: none;
+}
+.page-metrics {
+  color: var(--kit-text-2);
+  font-size: 14px;
+}
+.page-error {
+  color: #b42318;
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .page-panels,
+  .page-panels--3 {
+    grid-template-columns: 1fr;
+  }
+}
+/* Fig. 1 is a small diagram: keep it near its natural size */
+#fig1 {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* the Method clip's play button, over the poster until the first click (js/page-main.js) */
+.page-video-wrap {
+  position: relative;
+}
+.page-play-overlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(26, 26, 26, 0.72);
+  cursor: pointer;
+}
+.page-play-overlay::before {
+  content: "";
+  position: absolute;
+  left: 28px;
+  top: 22px;
+  border-style: solid;
+  border-width: 14px 0 14px 22px;
+  border-color: transparent transparent transparent #fff;
+}
+.page-play-overlay:hover {
+  background: rgba(26, 26, 26, 0.86);
+}
+.page-play-overlay:focus-visible {
+  outline: 2px solid var(--kit-text);
+  outline-offset: 3px;
+}
+.page-play-overlay[hidden] {
+  display: none;
+}

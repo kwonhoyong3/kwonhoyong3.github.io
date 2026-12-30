@@ -23,6 +23,7 @@ sys.path.insert(0, str(REPO))
 from hk.checks import Issue, check_site, check_sources, check_thumbnails  # noqa: E402
 from hk.content import Content, ContentError, load_content  # noqa: E402
 from hk.fonts import collect_text, font_gaps  # noqa: E402
+from hk.pages import hosted_repos, site_html  # noqa: E402
 from hk.projects import (PrivacyError, PrivateNames, forbidden_names, project_mismatches,  # noqa: E402
                          refresh_private_names, resolve_cards)
 from hk.render import FONT, MARKER, OLD, STAGING, build_site, check_out, replace_tree  # noqa: E402
@@ -50,6 +51,7 @@ def _site_issues(site: Path, content: Content, pages_root: Path, private: Privat
     the publications.yaml vs project.json mismatches."""
     reserved = {p.repo for p in content.papers if p.repo}
     reserved |= {p.parent.name for p in pages_root.glob("*/*/project.json")}
+    reserved -= set(hosted_repos(cards))    # these pages are part of this site
     issues = check_site(site, forbidden=private.names, pii=private.pii,
                         reserved=sorted(reserved | set(private.names)), font_missing=font_missing)
     issues += check_thumbnails(("content/publications.yaml",
@@ -121,8 +123,8 @@ def _check(site: Path, pages_root: Path) -> int:
     content = load_content(REPO)
     private = forbidden_names(REPO, content)
     font = site / FONT
-    font_missing = font_gaps(font, collect_text(sorted(site.rglob("*.html")))) if font.is_file() else ""
     cards = resolve_cards(content, pages_root)
+    font_missing = font_gaps(font, collect_text(site_html(site, hosted_repos(cards)))) if font.is_file() else ""
     issues = _public_issues(site, site, content, pages_root, private, font_missing, cards)
     for i in issues:
         print(i)

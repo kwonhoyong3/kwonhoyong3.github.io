@@ -1,0 +1,474 @@
+/* PCSS page additions on top of kit/kit.css: light only, kit tokens, and every text in the kit's Pretendard
+   (controls take font: inherit; the chart SVG takes the kit sans). */
+[hidden] {
+  display: none !important;
+}
+
+/* header and the generated blocks */
+.page-affil {
+  margin: var(--kit-s1) 0 0;
+  color: var(--kit-text-2);
+  font-size: 15px;
+}
+.page-venue {
+  color: var(--kit-muted);
+  font-size: 12px;
+}
+.page-caption {
+  color: var(--kit-text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.kit-table th.page-center {
+  text-align: center;
+}
+.page-chart {
+  font-family: var(--kit-font-sans);
+}
+.kit-section details {
+  margin: var(--kit-s3) 0 var(--kit-s5);
+  font-size: 14px;
+}
+.kit-section summary {
+  color: var(--kit-text-2);
+  cursor: pointer;
+}
+.page-tldr {
+  font-size: 18px;
+  line-height: 1.55;
+}
+.page-more {
+  font-size: 15px;
+}
+.page-credits {
+  padding-left: 1.2em;
+}
+.page-credits li {
+  margin-bottom: var(--kit-s2);
+}
+
+/* hero: the box keeps the video's aspect before the video loads (16:9; the phone video is 2:3) */
+.page-hero {
+  aspect-ratio: 16 / 9;
+}
+@media (max-width: 600px) {
+  .page-hero {
+    aspect-ratio: 2 / 3;
+  }
+}
+
+/* paper figures open their full-size PNG */
+.kit-figure > a {
+  display: block;
+}
+
+/* viewers */
+.page-viewer {
+  margin: var(--kit-s5) 0 var(--kit-s3);
+}
+.page-viewer .page-error {
+  margin: var(--kit-s2) 0 0;
+  color: #b3261e;
+}
+/* while a choice's maps load (and after a failed load) a viewer's canvases and readout keep the previous picture,
+   dimmed (data-ready="0"); a quick load never dims */
+.page-viewer canvas,
+.page-viewer .page-inside {
+  transition: opacity 0.15s;
+}
+.page-viewer [data-ready="0"] {
+  opacity: 0.35;
+  transition-delay: 0.1s;
+}
+.page-viewer .kit-choices .kit-btn:focus-visible,
+.page-toggle:focus-visible,
+.page-level input:focus-visible {
+  outline: 2px solid var(--kit-text);
+  outline-offset: 2px;
+}
+
+/* ① three square panels in a row; the grid aligns their heads, canvases and feet */
+.page-panels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  grid-auto-flow: column;
+  column-gap: var(--kit-s4);
+  row-gap: var(--kit-s2);
+  margin-top: var(--kit-s4);
+}
+.page-panel {
+  display: contents;
+}
+.page-panel__head {
+  align-self: end;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.page-panel > canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: var(--kit-plane);
+}
+.page-panel__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kit-s1) var(--kit-s2);
+  color: var(--kit-text-2);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.page-panel__note {
+  color: var(--kit-muted);
+}
+.page-toggle {
+  padding: 2px 10px;
+  font-size: 14px;
+}
+.page-toggle[aria-pressed="true"] {
+  background: var(--kit-text);
+  color: var(--kit-surface);
+}
+/* the slider row: its text, the slider and the readout (the label wraps the slider; on phones the text goes above) */
+.page-level {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--kit-s2) var(--kit-s3);
+  margin-top: var(--kit-s4);
+  font-size: 15px;
+}
+.page-level label {
+  display: contents;
+}
+.page-level input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--kit-text);
+}
+.page-level output {
+  min-width: 4.6em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.page-viewer .page-inside {
+  margin: var(--kit-s2) 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* colour bar of CAM M */
+.page-cbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--kit-text-2);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.page-cbar__label {
+  color: var(--kit-text);
+  font-weight: 600;
+}
+.page-cbar__ramp {
+  width: 96px;
+  height: 10px;
+  border-radius: 2px;
+}
+.page-panels .page-cbar__label {
+  display: none; /* the panel title above already says CAM M */
+}
+
+/* ② thumbnails, controls, the image stage with its divider */
+.page-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kit-s2);
+  margin: 0 0 var(--kit-s3);
+}
+.page-thumbs button {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  line-height: 0;
+}
+.page-thumbs button[aria-pressed="true"] {
+  border-color: var(--kit-text);
+}
+.page-thumbs button:focus-visible {
+  outline: 2px solid var(--kit-text);
+  outline-offset: 2px;
+}
+.page-thumbs img {
+  height: 56px;
+  width: auto;
+  border-radius: 6px;
+}
+.page-bar,
+.page-sides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kit-s2) var(--kit-s5);
+  margin: 0 0 var(--kit-s3);
+}
+.page-sides {
+  justify-content: space-between;
+}
+.page-seg {
+  display: flex;
+  align-items: center;
+  gap: var(--kit-s2);
+}
+.page-seg__side {
+  color: var(--kit-text-2);
+  font-size: 14px;
+}
+.page-seg__options {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--kit-rule);
+  border-radius: 8px;
+  background: var(--kit-plane);
+}
+.page-seg__options button {
+  appearance: none;
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--kit-text-2);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.page-seg__options button:hover {
+  color: var(--kit-text);
+}
+.page-seg__options button[aria-pressed="true"] {
+  background: var(--kit-surface);
+  color: var(--kit-text);
+  font-weight: 600;
+  border-color: var(--kit-rule);
+}
+.page-seg__options button:focus-visible {
+  outline: 2px solid var(--kit-text);
+  outline-offset: 1px;
+}
+.page-short {
+  display: none;
+}
+.page-chips .kit-choices {
+  margin: 0;
+}
+.page-stage {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  background: var(--kit-plane);
+}
+.page-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.page-stage--compare {
+  touch-action: pan-y pinch-zoom; /* sideways drags move the divider; vertical swipes scroll, pinches zoom */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.page-stage--compare canvas {
+  cursor: ew-resize;
+}
+.page-tip {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, calc(-100% - 14px));
+  max-width: calc(100% - 8px);
+  padding: 6px 9px;
+  border: 1px solid var(--kit-rule);
+  background: var(--kit-surface);
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.page-tip div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.page-tip--below {
+  transform: translate(-50%, 14px);
+}
+.page-tip__k {
+  margin-right: 6px;
+  color: var(--kit-text-2);
+}
+.page-tip__k::after {
+  content: ":";
+}
+.page-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 0;
+  border-left: 2px solid var(--kit-surface);
+  box-shadow: 0 0 0 1px rgba(26, 26, 26, 0.25);
+  cursor: ew-resize;
+}
+.page-divider::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -22px;
+  width: 44px; /* a touch-sized hit area around the line */
+}
+.page-divider:focus-visible {
+  outline: none;
+}
+.page-divider__knob {
+  position: absolute;
+  top: 50%;
+  left: -17px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: -16px;
+  border-radius: 50%;
+  background: var(--kit-surface);
+  border: 1px solid var(--kit-text-2);
+  color: var(--kit-text);
+}
+.page-divider:focus-visible .page-divider__knob {
+  outline: 2px solid var(--kit-text);
+  outline-offset: 2px;
+}
+.page-side {
+  position: absolute;
+  top: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(26, 26, 26, 0.66);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.page-side--left {
+  left: 10px;
+}
+.page-side--right {
+  right: 10px;
+}
+.page-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kit-s2) var(--kit-s5);
+  margin-top: var(--kit-s3);
+}
+.page-key .page-legend {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* phones: tighter tables, smaller gaps and thumbnails, stacked side controls, touch-sized buttons */
+@media (max-width: 600px) {
+  .kit-table {
+    font-size: 13px; /* Table 4's five columns fit from 360 px on; wider tables keep scrolling in their wrapper */
+  }
+  .kit-table th,
+  .kit-table td {
+    padding: 4px 5px;
+  }
+  .page-panels {
+    column-gap: var(--kit-s2);
+  }
+  .page-panel__head {
+    font-size: 13px;
+  }
+  .page-panel__foot {
+    font-size: 12px;
+  }
+  .page-panel__note {
+    display: none;
+  }
+  .page-panels .page-cbar__ramp {
+    width: 48px;
+  }
+  .page-viewer .kit-choices .kit-btn,
+  .page-toggle {
+    min-height: 36px;
+  }
+  .page-level {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .page-level label > span {
+    grid-column: 1 / -1;
+  }
+  .page-level input[type="range"] {
+    height: 32px;
+  }
+  .page-thumbs {
+    gap: 6px;
+  }
+  .page-thumbs img {
+    height: 44px;
+  }
+  .page-sides {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .page-seg {
+    flex-wrap: wrap; /* the label goes above its options when both do not fit on one line */
+    justify-content: space-between;
+    row-gap: var(--kit-s1);
+  }
+  .page-seg__options button {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .page-long {
+    display: none;
+  }
+  .page-short {
+    display: inline;
+  }
+}
+
+/* "Frequency shortcuts exist": how Table 3 (a) is measured, image → FSPM → filtered image → classifier → rate */
+.page-measure { margin: var(--kit-s4) 0 var(--kit-s5); }
+.page-measure-row { display: flex; align-items: flex-start; gap: 6px; margin-bottom: var(--kit-s3); }
+.page-measure-step { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; width: 96px;
+  font-size: 12px; line-height: 1.3; color: var(--kit-text-2); text-align: center; }
+.page-measure-step img { display: block; width: 96px; height: 96px; border-radius: 4px; background: var(--kit-plane); }
+.page-measure-clf { justify-content: center; width: 84px; height: 96px; border: 1px solid var(--kit-rule);
+  border-radius: 8px; font-weight: 600; color: var(--kit-text); }
+.page-measure-arrow { flex: none; align-self: flex-start; margin-top: 36px; color: var(--kit-muted); font-size: 16px; }
+.page-measure-out { flex: 1 1 160px; min-width: 0; padding-top: 22px; font-size: 14px; line-height: 1.45; }
+.page-measure-rate { display: block; margin-top: 4px; color: var(--kit-text-2); font-size: 13px; }
+@media (max-width: 600px) {
+  .page-measure-row { flex-wrap: wrap; gap: 4px; }
+  .page-measure-step { width: 56px; font-size: 11px; }
+  .page-measure-step img { width: 56px; height: 56px; }
+  .page-measure-clf { width: 54px; height: 56px; font-size: 11px; }
+  .page-measure-arrow { margin-top: 18px; font-size: 13px; }
+  .page-measure-out { flex-basis: 100%; padding-top: 0; }
+}

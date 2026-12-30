@@ -83,6 +83,7 @@ def test_live_placeholder_thumbnail_fails_the_build(repo):
     proj = repo.parent / "pages/PCSS/PCSS"   # a page repo that went live with a solid-colour placeholder
     proj.mkdir(parents=True)
     Image.new("RGB", (640, 400), (236, 238, 240)).save(proj / "thumb.png")
+    (proj / "index.html").write_text("<title>t</title>", encoding="utf-8")
     (proj / "project.json").write_text(json.dumps({"title": paper["title"], "venue": paper["venue"],
                                                    "public": True, "thumbnail": "thumb.png", "links": {}}))
     before = snapshot(repo / "docs")

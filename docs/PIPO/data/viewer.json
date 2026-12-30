@@ -1,0 +1,204 @@
+{
+ "v": 1,
+ "hz": 10,
+ "radius": 3,
+ "coarse": 2,
+ "offsets": [
+  0,
+  1,
+  3,
+  5,
+  10,
+  20
+ ],
+ "actions": [
+  {
+   "key": "GO_TO_PAN_AND_FRY_INGREDIENT",
+   "label": "Grill"
+  },
+  {
+   "key": "GO_TO_POT_AND_BOIL_RICE",
+   "label": "Boil rice"
+  },
+  {
+   "key": "GO_TO_CHOP_BOARD_AND_CHOP_INGREDIENT",
+   "label": "Chop"
+  },
+  {
+   "key": "GO_TO_PUT_OUT_FIRE",
+   "label": "Put out fire"
+  },
+  {
+   "key": "STAY",
+   "label": "Stay"
+  },
+  {
+   "key": "GO_TO_SINK_TO_WASH_PLATE",
+   "label": "Wash plate"
+  },
+  {
+   "key": "GO_TO_TRASH_AND_THROW",
+   "label": "Throw away"
+  },
+  {
+   "key": "GO_TO_SERVE_DISH",
+   "label": "Serve dish"
+  },
+  {
+   "key": "GRAB_MEAT",
+   "label": "Get meat"
+  },
+  {
+   "key": "GRAB_MUSHROOM",
+   "label": "Get mushroom"
+  },
+  {
+   "key": "GRAB_TORTILLA",
+   "label": "Get tortilla"
+  },
+  {
+   "key": "GRAB_RICE",
+   "label": "Get rice"
+  },
+  {
+   "key": "GRAB_DIRTY_PLATE",
+   "label": "Get dirty plate"
+  },
+  {
+   "key": "GRAB_CLEAN_PLATE",
+   "label": "Get clean plate"
+  },
+  {
+   "key": "GRAB_FIRE_EXT",
+   "label": "Get extinguisher"
+  },
+  {
+   "key": "GRAB_CHOPPED_MUSHROOM",
+   "label": "Get cut mushroom"
+  },
+  {
+   "key": "GRAB_CHOPPED_MEAT",
+   "label": "Get cut meat"
+  },
+  {
+   "key": "GRAB_ONE_INGREDIENT_PLATE",
+   "label": "Get 1-item plate"
+  },
+  {
+   "key": "GRAB_TWO_INTREDIENT_PLATE",
+   "label": "Get 2-item plate"
+  },
+  {
+   "key": "GRAB_MURHSOOM_BURRITO_PLATE",
+   "label": "Get mushroom dish"
+  },
+  {
+   "key": "GRAB_STEAK_BURRITO_PLATE",
+   "label": "Get steak dish"
+  },
+  {
+   "key": "GET_MURHSOOM_FROM_GRILLER",
+   "label": "Mushroom off grill"
+  },
+  {
+   "key": "GET_STEAK_FROM_GRILLER",
+   "label": "Steak off grill"
+  },
+  {
+   "key": "GET_BOILED_RICE",
+   "label": "Get boiled rice"
+  },
+  {
+   "key": "GRAB_CHARCOAL",
+   "label": "Get charcoal"
+  },
+  {
+   "key": "PASS_OBJECT",
+   "label": "Pass item"
+  },
+  {
+   "key": "PUT_DOWN_OBJECT",
+   "label": "Put down item"
+  },
+  {
+   "key": "SEARCH",
+   "label": "Search"
+  }
+ ],
+ "layouts": [
+  {
+   "key": "open",
+   "name": "Open",
+   "note": null,
+   "episodes": [
+    {
+     "id": "open-1",
+     "partner": "Partner 6",
+     "prefs": "+ taking mushrooms · + taking meat · − taking rice",
+     "files": {
+      "pipo": "data/episodes/open-1-pipo.json",
+      "goat": "data/episodes/open-1-goat.json",
+      "gamma": "data/episodes/open-1-gamma.json"
+     },
+     "reward": {
+      "pipo": 170.0,
+      "goat": 0.0,
+      "gamma": 0.0
+     }
+    },
+    {
+     "id": "open-2",
+     "partner": "Partner 11",
+     "prefs": "+ washing plates · + delivering dishes · − plating",
+     "files": {
+      "pipo": "data/episodes/open-2-pipo.json",
+      "goat": "data/episodes/open-2-goat.json",
+      "gamma": "data/episodes/open-2-gamma.json"
+     },
+     "reward": {
+      "pipo": 342.0,
+      "goat": 251.0,
+      "gamma": 171.0
+     }
+    }
+   ]
+  },
+  {
+   "key": "ring",
+   "name": "Ring",
+   "note": null,
+   "episodes": [
+    {
+     "id": "ring-1",
+     "partner": "Partner 5",
+     "prefs": "− chopping · − grilling · − potting rice",
+     "files": {
+      "pipo": "data/episodes/ring-1-pipo.json",
+      "goat": "data/episodes/ring-1-goat.json",
+      "gamma": "data/episodes/ring-1-gamma.json"
+     },
+     "reward": {
+      "pipo": 168.0,
+      "goat": 88.0,
+      "gamma": 0.0
+     }
+    },
+    {
+     "id": "ring-2",
+     "partner": "Partner 8",
+     "prefs": "− taking mushrooms · + taking meat · − taking rice",
+     "files": {
+      "pipo": "data/episodes/ring-2-pipo.json",
+      "goat": "data/episodes/ring-2-goat.json",
+      "gamma": "data/episodes/ring-2-gamma.json"
+     },
+     "reward": {
+      "pipo": 169.0,
+      "goat": 85.0,
+      "gamma": 88.0
+     }
+    }
+   ]
+  }
+ ]
+}

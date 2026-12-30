@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PIPO: Partially Observable Zero-shot coordination by Predicting Intention of Partner</title>
+  <meta name="description" content="PIPO coordinates with unseen partners under partial observability by inferring a hidden partner's location and behavior from its own interaction history.">
+  <meta property="og:title" content="PIPO: Partially Observable Zero-shot coordination by Predicting Intention of Partner">
+  <meta property="og:description" content="PIPO coordinates with unseen partners under partial observability by inferring a hidden partner's location and behavior from its own interaction history.">
+  <meta property="og:image" content="https://kwonhoyong3.github.io/PIPO/media/thumbnail.jpg">
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+  <header class="kit-header kit-container">
+    <h1 class="kit-title"><span class="page-title-line">Partially Observable Zero-shot coordination</span> <span class="page-title-line">by Predicting Intention of Partner</span></h1>
+    <!-- authors:start -->
+<p class="kit-authors">Jinnyeong Yang<sup>*</sup>, <a href="https://jeongyh98.github.io/">Yuhwan Jeong</a><sup>*</sup>, <a href="https://kwonhoyong3.github.io/">Hoyong Kwon</a><sup>*</sup>, <a href="https://minseokkim-0124.github.io/">Minseok Kim</a>, <a href="https://jihun1998.github.io/">Jihun Kim</a>, <a href="https://vi.kaist.ac.kr/">Kuk-Jin Yoon</a></p>
+<p class="page-affil">KAIST, Visual Intelligence Lab&ensp;&ensp;<sup>*</sup>Equal contribution</p>
+<!-- authors:end -->
+    <p class="kit-venue">arXiv</p>
+    <ul class="kit-links">
+      <li><a class="kit-btn" href="https://arxiv.org/abs/2610.08142">arXiv</a></li>
+      <li><a class="kit-btn" href="#bibtex">BibTeX</a></li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="kit-container kit-container--wide" id="hero">
+      <figure class="kit-figure">
+        <video data-hero data-autoplay autoplay muted loop playsinline controls preload="auto"
+               poster="media/hero/hero.jpg" data-phone-poster="media/hero/hero-phone.jpg"
+               aria-label="PIPO in a Burrito-PO kitchen: the whole kitchen, PIPO's own 7×7 view, its belief about the hidden partner, and its reward">
+          <source media="(max-width: 600px)" src="media/hero/hero-phone.mp4" type="video/mp4">
+          <source src="media/hero/hero.mp4" type="video/mp4">
+        </video>
+        <figcaption>Selected example. PIPO acts only from its own 7×7 view; the full kitchen is shown for you.
+          <!-- hero-facts:start -->Shown: 0:31–1:16 of a 4:00 episode. Full-episode reward: PIPO 342.<!-- hero-facts:end --> Results over the 12 held-out partners are in Table 1.</figcaption>
+      </figure>
+    </div>
+
+    <section class="kit-section kit-container" id="abstract">
+      <p class="page-tldr"><strong>TL;DR</strong> PIPO coordinates with unseen partners under partial observability by inferring a hidden partner's location and behavior from its own interaction history.</p>
+      <h2>Abstract</h2>
+      <!-- abstract:start -->
+<p>Zero-shot coordination in embodied settings requires acting while the partner is intermittently out of view, leaving existing methods with ambiguous partner representations and uncertainty over hidden partner states. We propose Partner Inference under Partial Observability (PIPO) to jointly address these challenges. PIPO uses a Joint-view VAE to distill richer training-time evidence from the union of both agents' local observations into a partner representation available from local observations alone. Partner-state Belief networks further infer the partner's hidden location and behavioral tendencies from the ego agent's interaction history. We evaluate PIPO in Burrito-PO, Overcooked-PO, and a Melting Pot substrate, together with a human evaluation in Burrito-PO. PIPO attains the highest mean performance among the compared methods across all three benchmarks. Human evaluation and diagnostic analyses further support coordination with unseen partners and the contributions of both components under partner occlusion.</p>
+<!-- abstract:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="motivation">
+      <h2>Motivation</h2>
+      <!-- motivation-text:start -->
+<p>In practical collaboration, however, limited sensing and the movement of agents rarely afford full observability over either the task state or the partner. Embodied collaboration instead induces spatial and dynamic partial observability. The agent must coordinate with unseen partners from incomplete information about partner behavior and task state.</p>
+<!-- motivation-text:end -->
+      <figure class="kit-figure page-figure-narrow">
+        <a href="media/fig1_teaser.png"><img src="media/fig1_teaser.png" width="1600" height="670"
+          alt="Burrito-PO kitchen: (a) fully observable, the partner is visible; (b) partially observable, the ego asks where its partner is and what it is doing"></a>
+        <figcaption><!-- fig1-caption:start -->Illustration of coordination under dynamic and spatial partial observability in Burrito-PO. (a) Under full observation, the partner state is directly available. (b) Under a restricted local view, the partner may leave the visible region, creating ambiguity over its location and behavior.<!-- fig1-caption:end --></figcaption>
+      </figure>
+    </section>
+
+    <section class="kit-section kit-container" id="method">
+      <h2>Method</h2>
+      <div class="page-method">
+        <a href="media/method-training.svg"><img src="media/method-training.svg" width="560" height="440"
+          alt="Training: a teacher encoder reads both agents' local views, a student encoder reads only the agent's own view and is distilled from the teacher; the student's decoder is the partner generator"></a>
+        <a href="media/method-policy.svg"><img src="media/method-policy.svg" width="560" height="440"
+          alt="Policy: an actor GRU and a belief GRU read the agent's own view; Location Belief and Behavioral Belief heads, trained with logged partner states only during training, feed a stop-grad belief message added to the actor state"></a>
+      </div>
+      <p class="page-caption">Drawn for this page from Sec. 4 of the paper.</p>
+      <h3>Joint-view VAE</h3>
+      <!-- method-jvvae:start -->
+<p>Under strict partial observability, an agent's local view may omit key interaction cues, such as the partner's location. To address this issue, we propose a <strong>Joint-view VAE (JV-VAE)</strong>, which uses a teacher posterior from richer evidence to guide a student posterior conditioned on the agent-centered partial observation. In subsequent policy learning, we use the trained student decoder as a deployment-compatible partner generator for target-policy training.</p>
+<!-- method-jvvae:end -->
+      <h3>Partner-state Belief</h3>
+      <!-- method-belief:start -->
+<p>We therefore augment the target policy with a <strong>Partner-state Belief</strong> module updated from the agent’s local observation history during execution. A Location Belief estimates the position of the partner while it is out of view, and a Behavioral Belief predicts what the partner is likely to do. The Partner-state Belief is then passed to the actor through a stable additive interface.</p>
+<!-- method-belief:end -->
+      <!-- method-po:start -->
+<p>Logged partner information is used only as auxiliary supervision for the belief networks at the PPO update stage, and is never provided as input to the policy. At deployment, the policy therefore acts solely from its own observations and its self-estimated beliefs.</p>
+<!-- method-po:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="results">
+      <h2>Results</h2>
+      <h3>Burrito-PO</h3>
+      <!-- burrito-text:start -->
+<p>PIPO achieves the best performance across all four layouts. The relative improvement is particularly large on Ring, where the movable region forms a narrow loop-like route.</p>
+<!-- burrito-text:end -->
+      <!-- table-main:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<caption>Table 1. Evaluation with 12 held-out behavior-preference partners unseen during training. The best result in each layout is shown in <strong>bold</strong>. Mean ± standard error.</caption>
+<thead><tr><th class="kit-left">Method</th><th>Open</th><th>Hallway</th><th>FC</th><th>Ring</th></tr></thead>
+<tbody>
+<tr><td>FCP</td><td>141.6 ± 9.6</td><td>57.1 ± 2.7</td><td>21.9 ± 6.0</td><td>48.3 ± 6.1</td></tr>
+<tr><td>MEP</td><td>115.9 ± 10.3</td><td>58.2 ± 2.6</td><td>17.6 ± 5.8</td><td>51.1 ± 5.4</td></tr>
+<tr><td>E3T</td><td>55.3 ± 3.6</td><td>44.5 ± 5.7</td><td>21.0 ± 4.1</td><td>27.5 ± 3.1</td></tr>
+<tr><td>ERS</td><td>101.0 ± 7.8</td><td>36.6 ± 4.5</td><td>24.0 ± 4.3</td><td>48.9 ± 5.5</td></tr>
+<tr><td>GAMMA</td><td>163.3 ± 10.6</td><td>57.7 ± 3.3</td><td>19.8 ± 5.3</td><td>48.5 ± 5.6</td></tr>
+<tr><td>GOAT</td><td>165.5 ± 10.6</td><td>61.5 ± 5.1</td><td>19.0 ± 5.3</td><td>77.3 ± 5.9</td></tr>
+<tr class="kit-ours"><td>PIPO (Ours)</td><td><strong>249.0 ± 12.2</strong></td><td><strong>78.1 ± 5.3</strong></td><td><strong>25.4 ± 8.9</strong></td><td><strong>125.8 ± 5.6</strong></td></tr>
+</tbody>
+</table>
+</div>
+<!-- table-main:end -->
+
+      <div id="viewer">
+        <h3>Replay an episode</h3>
+        <p>Selected examples. Pick a layout and a held-out partner, then switch between PIPO, GOAT and GAMMA playing with
+          the same partner from the same start. While the partner is out of PIPO's 7×7 view, the violet cells show
+          PIPO's belief about where it is.</p>
+        <div class="page-viewer">
+          <noscript>
+            <figure class="kit-figure">
+              <img src="media/viewer-fallback.jpg" alt="A Burrito-PO kitchen with PIPO's 7×7 view and its belief over the partner's location">
+              <figcaption>This viewer needs JavaScript.</figcaption>
+            </figure>
+          </noscript>
+        </div>
+      </div>
+
+      <h3>Human evaluation</h3>
+      <!-- human-text:start -->
+<p>We recruit 66 participants and ask each participant to interact with three anonymized partner agents corresponding to GAMMA, GOAT, and PIPO in Burrito-PO. The agent order is randomized across participants. After all three interactions, they rank each agent by ease of cooperation. PIPO receives the highest score in every category, suggesting that participants perceived PIPO as more effective, predictable, adaptable, and desirable to cooperate with under partial observability.</p>
+<!-- human-text:end -->
+      <figure class="kit-figure">
+        <a href="media/human_eval.png"><img src="media/human_eval.png" width="1600" height="504"
+          alt="Human evaluation: (a) sparse reward with GAMMA, GOAT and PIPO; (b) rank distribution; (c) survey scores"></a>
+        <figcaption><!-- human-caption:start -->Human evaluation in the Burrito-PO environment. Participants interacted with GAMMA, GOAT, and our method. Results report (a) sparse reward, (b) cooperation preference ranking, and (c) post-interaction survey scores on coordination quality.<!-- human-caption:end --></figcaption>
+      </figure>
+
+      <h3>Other environments</h3>
+      <!-- envs-text:start -->
+<p>This result suggests that PIPO remains effective in another 5×5 grid-based cooking environment under local observations. Together with the results on Burrito-PO and Overcooked-PO, this finding suggests that PIPO remains effective across observation representations ranging from structured local grids to native ego-centric RGB inputs, as well as with primitive control and a cooperative objective distinct from the cooking tasks. However, the use of official bots precludes direct cross-benchmark comparisons.</p>
+<!-- envs-text:end -->
+      <!-- table-envs:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<caption>Table 2. Performance in two additional coordination environments, Overcooked-PO and Melting Pot, respectively.</caption>
+<thead><tr><th class="kit-left">Method</th><th>Overcooked-PO</th><th>Melting Pot</th></tr></thead>
+<tbody>
+<tr><td>GAMMA</td><td>349.6 ± 5.14</td><td>171.3 ± 5.2</td></tr>
+<tr><td>GOAT</td><td>325.9 ± 5.73</td><td>153.1 ± 5.2</td></tr>
+<tr class="kit-ours"><td>PIPO (Ours)</td><td><strong>402.34 ± 3.82</strong></td><td><strong>213.5 ± 11.2</strong></td></tr>
+</tbody>
+</table>
+</div>
+<!-- table-envs:end -->
+      <div class="page-envs">
+        <figure class="kit-figure">
+          <img src="media/env_overcooked.png" width="800" height="444" alt="Overcooked-PO CounterCircuit layout">
+          <figcaption>Overcooked-PO, CounterCircuit (5×5 local view).</figcaption>
+        </figure>
+        <figure class="kit-figure">
+          <img src="media/env_meltingpot.png" width="800" height="800" alt="Melting Pot coop_mining map">
+          <figcaption>Melting Pot, coop_mining (88×88 RGB view).</figcaption>
+        </figure>
+      </div>
+
+      <h3>Ablation</h3>
+      <!-- ablation-text:start -->
+<p>Row (a) corresponds to the GAMMA baseline, whose VAE is trained only on partial-observation trajectories. Rows (c) and (d) add Behavioral Belief and Location Belief, respectively, on top of the distilled VAE, and both improve over row (b). Finally, row (f) achieves the best performance by combining the distilled VAE and Partner-state Belief.</p>
+<!-- ablation-text:end -->
+      <!-- table-ablation:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<caption>Table 3. Ablation study in the Open and Ring layouts. Beh. and Loc. denote the Behavioral Belief and Location Belief modules, respectively.</caption>
+<thead><tr><th class="kit-left"></th><th>JV-VAE</th><th>Beh.</th><th>Loc.</th><th>Open</th><th>Ring</th></tr></thead>
+<tbody>
+<tr><td>(a)</td><td></td><td></td><td></td><td>163.3 ± 10.6</td><td>48.5 ± 5.6</td></tr>
+<tr><td>(b)</td><td>✓</td><td></td><td></td><td>181.6 ± 9.1</td><td>62.5 ± 7.2</td></tr>
+<tr><td>(c)</td><td>✓</td><td>✓</td><td></td><td>211.0 ± 8.5</td><td>80.7 ± 6.5</td></tr>
+<tr><td>(d)</td><td>✓</td><td></td><td>✓</td><td>213.2 ± 5.2</td><td>116.6 ± 6.4</td></tr>
+<tr><td>(e)</td><td></td><td>✓</td><td>✓</td><td>183.1 ± 12.3</td><td>119.7 ± 2.9</td></tr>
+<tr><td>(f)</td><td>✓</td><td>✓</td><td>✓</td><td>249.0 ± 12.2</td><td>125.8 ± 5.6</td></tr>
+</tbody>
+</table>
+</div>
+<!-- table-ablation:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="bibtex">
+      <h2>BibTeX</h2>
+      <div class="kit-bibtex">
+        <button class="kit-btn" data-copy="bibtex-text">Copy</button>
+        <pre id="bibtex-text"><!-- bibtex:start -->@article{yang2026pipo,
+  title   = {Partially Observable Zero-shot coordination by Predicting Intention of Partner},
+  author  = {Yang, Jinnyeong and Jeong, Yuhwan and Kwon, Hoyong and Kim, Minseok and Kim, Jihun and Yoon, Kuk-Jin},
+  journal = {arXiv preprint arXiv:2610.08142},
+  year    = {2026}
+}<!-- bibtex:end --></pre>
+      </div>
+    </section>
+
+    <section class="kit-section kit-container" id="credits">
+      <h2>Credits</h2>
+      <ul class="page-credits">
+        <li>Burrito environment and sprites: B. Li et al., <em>Adaptively Coordinating with Novel Partners via Learned
+          Latent Strategies</em> (TALENTS), 2025. MIT License (<a href="licenses/TALENTS-MIT.txt">text</a>). The kitchens
+          in the videos and the viewer are drawn with these sprites.</li>
+        <li>Overcooked-AI: M. Carroll et al., <em>On the Utility of Learning about Humans for Human-AI Coordination</em>,
+          NeurIPS 2019. MIT License (<a href="licenses/overcooked_ai-MIT.txt">text</a>).</li>
+        <li>Melting Pot: J. P. Agapiou et al., <em>Melting Pot 2.0</em>, 2022. Apache License 2.0
+          (<a href="licenses/meltingpot-Apache-2.0.txt">text</a>).</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="kit-footer kit-container">
+    <p>PIPO, arXiv</p>
+  </footer>
+
+  <script type="module">
+    import { initPage } from "./kit/page.js";
+    import { mountViewer } from "./js/viewer.js";
+    initPage();
+    const viewer = document.querySelector("#viewer .page-viewer");
+    if (viewer) mountViewer(viewer, "data/viewer.json");
+  </script>
+</body>
+</html>

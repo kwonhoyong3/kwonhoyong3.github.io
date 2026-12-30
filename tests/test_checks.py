@@ -237,3 +237,8 @@ def test_source_scan_failure_is_an_issue(tmp_path):
     found = check_sources(tmp_path, ["Secret Title"])  # not a git repository
     assert len(found) == 1 and (found[0].rule, found[0].where) == ("private", "git")
     assert "could not run" in found[0].detail
+
+
+def test_licence_texts_may_say_submitted_to(tmp_path):
+    out = site(tmp_path, "x", **{"Zz/licenses/a.txt": "submitted to", "Zz/licenses/README.md": "submitted to"})
+    assert [i.where for i in check_site(out, forbidden=())] == ["Zz/licenses/README.md"]

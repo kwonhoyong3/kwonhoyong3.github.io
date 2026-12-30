@@ -48,9 +48,9 @@ python3 -m http.server --bind 127.0.0.1 -d .preview 8000   # serve the preview t
 A paper with its own project page names its repo in `publications.yaml` (`repo: <Repo>`). The build reads `../<Repo>/<Repo>/project.json` from the sibling page repos next to this one; `--pages-root DIR` points it at another folder that holds them (the tests use an empty one).
 
 - No `project.json` yet, or `public: false`: the card uses `publications.yaml` alone and opens the paper and shows no destination label.
-- `public: true`: the card links to `/<Repo>/` (labelled "Project page") and uses that page's thumbnail and its paper, arXiv, code and video links.
+- `public: true`: the build copies `../<Repo>/<Repo>/` into `docs/<Repo>/` (without its development files: `README.md`, `project.json`, `tools/`, tests, the kit demo), sets its `og:image` to this site, and adds it to the sitemap. The card links to `/<Repo>/` (labelled "Project page") and uses that page's thumbnail and its paper, arXiv, code and video links. To change a page, edit its own folder and rebuild here.
 - A link set to `null` in `publications.yaml` (for example `paper: null`) never gets a button, even when the project page has that link.
-- A page hosted elsewhere (its own organization) also needs `external: <URL>`; the card then opens that URL (labelled "Project page").
+- A page hosted elsewhere needs `external: <URL>`; the card then opens that URL (labelled "Project page") and nothing is copied.
 - `page_off: true` switches a project page off while it is down: the card opens the paper instead, and keeps the thumbnail and links. Delete the line once the page is back.
 - An accepted paper with nothing public yet may have no `links` and no `thumbnail`: the card shows title, authors and venue, and opens nothing. It cannot be `selected`, and once it has a link it needs a thumbnail.
 - Either way, the title and venue in `project.json` must match `publications.yaml`, or the build reports `project-mismatch`. A preprint has no venue here, so only its title is compared.
@@ -63,12 +63,12 @@ A paper with its own project page names its repo in `publications.yaml` (`repo: 
   - Personal data: add by hand each spelling of the phone number and birth date printed on page 1 of the CV PDF, one per line, each line starting with `pii:` and then the spelling.
   - Names are blocked in every file of `docs/` and of the repo, PDFs included. `pii:` entries are blocked everywhere except inside PDFs, since the CV PDF carries them.
 - When a paper under review gets an arXiv preprint and its title does not contain its short name, remove the short name from `.private-names` by hand. A name that is part of a listed paper's title is dropped automatically.
-- A paper under review appears only as a preprint: title, authors and a "Preprint <year>" badge, plus its arXiv link once it has one (without links the card opens nothing). Once its project page is public (`repo`, `external` and `public: true`), the card also shows that page's thumbnail and links and opens the page. Until then do not give it `repo`, so its private page is never linked.
+- A paper under review appears only as a preprint: title, authors and a "Preprint <year>" badge, plus its arXiv link once it has one (without links the card opens nothing). Once its project page is public (`repo` and `public: true`), the card also shows that page's thumbnail and links and opens the page. Until then do not give it `repo`, so its private page is never linked.
 - Do not give a preprint a venue.
 - A preprint with a `year` and an arXiv link is listed under that year; any other preprint is listed first, under "Preprints".
 - Never write a phone number or birth date in any page; they exist only inside the CV PDF.
 - The site, PDFs included, must not say "under review", "under submission" or "submitted to".
-- Do not create a top-level folder in `docs/` named after any project repo, public or not: `/<Repo>/` belongs to that repo's own Pages site.
+- A top-level folder in `docs/` named after a project that is not hosted here is an error. A GitHub repository of this account named `<Repo>` with Pages turned on would take over `/<Repo>/`, so do not create one for a hosted page.
 
 ## When a check fails
 

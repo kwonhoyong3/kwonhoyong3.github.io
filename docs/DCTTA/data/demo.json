@@ -1,0 +1,54 @@
+{
+ "version": 2,
+ "images": [
+  {
+   "slug": "fox",
+   "label": "Fox",
+   "w": 500,
+   "h": 586,
+   "image": "data/demo/fox/image.jpg",
+   "replay": "data/demo/fox/replay.json"
+  },
+  {
+   "slug": "frog",
+   "label": "Frog",
+   "w": 617,
+   "h": 346,
+   "image": "data/demo/frog/image.jpg",
+   "replay": "data/demo/frog/replay.json"
+  },
+  {
+   "slug": "octopus",
+   "label": "Octopus",
+   "w": 640,
+   "h": 480,
+   "image": "data/demo/octopus/image.jpg",
+   "replay": "data/demo/octopus/replay.json"
+  },
+  {
+   "slug": "bird",
+   "label": "Bird",
+   "w": 882,
+   "h": 633,
+   "image": "data/demo/bird/image.jpg",
+   "replay": "data/demo/bird/replay.json"
+  },
+  {
+   "slug": "ray",
+   "label": "Ray",
+   "w": 592,
+   "h": 375,
+   "image": "data/demo/ray/image.jpg",
+   "replay": "data/demo/ray/replay.json"
+  },
+  {
+   "slug": "parrot",
+   "label": "Parrot",
+   "w": 1024,
+   "h": 711,
+   "image": "data/demo/parrot/image.jpg",
+   "replay": "data/demo/parrot/replay.json"
+  }
+ ],
+ "credit": "CAMO (Le et al., CVIU 2019), CC BY-NC-SA 4.0"
+}

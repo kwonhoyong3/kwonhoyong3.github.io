@@ -15,8 +15,6 @@
   status: preprint
   year: 2026
   repo: PIPO
-  external: https://pipo-zsc.github.io/
-  page_off: true   # the page is down (GitHub); delete this line once it is back
   links:
     paper: null   # no Paper button (the project page's paper link is the arXiv PDF)
     arxiv: https://arxiv.org/abs/2610.08142
@@ -29,8 +27,6 @@
   selected: true
   thumbnail: media/thumbs/dinode.png
   repo: DINOde
-  external: https://dinode-eccv26.github.io/
-  page_off: true   # the page is down (GitHub); delete this line once it is back
   links:
     paper: null   # no Paper button: the project page's paper link is this Springer chapter, shown as Proceeding
     proceeding: https://link.springer.com/chapter/10.1007/978-3-032-37252-9_15
@@ -58,8 +54,6 @@
   year: 2026
   thumbnail: media/thumbs/ditta.png
   repo: DiTTA
-  external: https://ditta-cvpr26.github.io/
-  page_off: true   # the page is down (GitHub); delete this line once it is back
   links:
     paper: https://openaccess.thecvf.com/content/CVPR2026/papers/Kim_Bootstrapping_Video_Semantic_Segmentation_Model_via_Distillation-assisted_Test-Time_Adaptation_CVPR_2026_paper.pdf
     supp: https://openaccess.thecvf.com/content/CVPR2026/supplemental/Kim_Bootstrapping_Video_Semantic_CVPR_2026_supplemental.pdf
@@ -73,8 +67,6 @@
   year: 2025
   thumbnail: media/thumbs/dctta.png
   repo: DCTTA
-  external: https://dctta-iccv25.github.io/
-  page_off: true   # the page is down (GitHub); delete this line once it is back
   links:
     paper: https://openaccess.thecvf.com/content/ICCV2025/papers/Kim_DC-TTA_Divide-and-Conquer_Framework_for_Test-Time_Adaptation_of_Interactive_Segmentation_ICCV_2025_paper.pdf
     supp: https://openaccess.thecvf.com/content/ICCV2025/supplemental/Kim_DC-TTA_Divide-and-Conquer_Framework_ICCV_2025_supplemental.zip
@@ -89,8 +81,6 @@
   selected: true
   thumbnail: media/thumbs/pcss.png
   repo: PCSS
-  external: https://pcss-eccv24.github.io/
-  page_off: true   # the page is down (GitHub); delete this line once it is back
   links:
     paper: https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729.pdf
     proceeding: https://link.springer.com/chapter/10.1007/978-3-031-73411-3_17
@@ -104,8 +94,6 @@
   year: 2024
   thumbnail: media/thumbs/dig.png
   repo: DiG
-  external: https://dig-eccv24.github.io/
-  page_off: true   # the page is down (GitHub); delete this line once it is back
   links:
     paper: https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06482.pdf
     proceeding: https://link.springer.com/chapter/10.1007/978-3-031-73195-2_23
@@ -119,8 +107,6 @@
   year: 2024
   thumbnail: media/thumbs/cti.png
   repo: CTI
-  external: https://cti-cvpr24.github.io/
-  page_off: true   # the page is down (GitHub); delete this line once it is back
   links:
     paper: https://openaccess.thecvf.com/content/CVPR2024/papers/Yoon_Class_Tokens_Infusion_for_Weakly_Supervised_Semantic_Segmentation_CVPR_2024_paper.pdf
     supp: https://openaccess.thecvf.com/content/CVPR2024/supplemental/Yoon_Class_Tokens_Infusion_CVPR_2024_supplemental.pdf

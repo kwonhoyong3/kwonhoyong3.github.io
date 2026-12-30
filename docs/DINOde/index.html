@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DINOde: Continuous Vision-Text Alignment for Open-Vocabulary Semantic Segmentation</title>
+  <meta name="description" content="DINOde aligns frozen CLIP text embeddings with frozen DINOv3 features by moving them along a learned ODE trajectory on the unit sphere instead of a one-step MLP projection.">
+  <meta property="og:title" content="DINOde: Continuous Vision-Text Alignment for Open-Vocabulary Semantic Segmentation">
+  <meta property="og:description" content="DINOde aligns frozen CLIP text embeddings with frozen DINOv3 features by moving them along a learned ODE trajectory on the unit sphere instead of a one-step MLP projection.">
+  <meta property="og:image" content="https://kwonhoyong3.github.io/DINOde/media/thumbnail.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+  <header class="kit-header kit-container">
+    <h1 class="kit-title">DINOde: Continuous Vision-Text Alignment<span class="kit-subtitle">for Open-Vocabulary Semantic Segmentation</span></h1>
+    <p class="kit-venue">ECCV 2026</p>
+    <p class="kit-authors">
+      <a href="https://mip-dgist.github.io/">Sung-Hoon Yoon</a><sup>1*</sup>,
+      <a href="https://kwonhoyong3.github.io/">Hoyong Kwon</a><sup>2*</sup>,
+      <a href="https://vi.kaist.ac.kr/pages/people/">Changgyoon Oh</a><sup>2*</sup>,
+      <a href="https://vi.kaist.ac.kr/">Kuk-Jin Yoon</a><sup>2</sup>
+    </p>
+    <p class="page-affil"><sup>1</sup>DGIST&ensp;&ensp;<sup>2</sup>KAIST&ensp;&ensp;<sup>*</sup>Equal contribution</p>
+    <ul class="kit-links">
+      <li><a class="kit-btn" href="https://link.springer.com/chapter/10.1007/978-3-032-37252-9_15">Paper</a></li>
+      <li><a class="kit-btn" href="https://arxiv.org/abs/2607.21371">arXiv</a></li>
+      <li><a class="kit-btn" href="https://github.com/yoon307/DINOde">Code</a></li>
+      <li><a class="kit-btn" href="https://drive.google.com/file/d/1W0aw1JAY8oqN5NaZCYkdCF1BvETvYo_T">Models</a></li>
+      <li><a class="kit-btn" href="#bibtex">BibTeX</a></li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="kit-container kit-container--wide">
+      <figure class="kit-figure">
+        <video class="page-hero" data-hero data-autoplay autoplay muted loop playsinline controls preload="auto" poster="media/hero/hero.jpg" data-desktop-poster="media/hero/hero.jpg" data-phone-poster="media/hero/hero-phone.jpg" aria-label="DINOde segmenting a benchmark image after each ODE step, beside text embeddings moving on a schematic sphere, then compared with the one-step MLP baseline by a sweeping divider">
+          <source media="(max-width: 600px)" src="media/hero/hero-phone.mp4" type="video/mp4">
+          <source src="media/hero/hero.mp4" type="video/mp4">
+        </video>
+        <figcaption><!-- hero-caption:start -->
+Left: segmentation with DINOde's text anchors after each of the ten ODE steps, then the one-step MLP baseline (MLP left of the divider, DINOde right); both are outputs of the released models on a Pascal Context validation image. Right: a schematic of the unit sphere, not to scale. Only DINOde's progress per step is measured: on this image the angle between each text anchor and the mean DINOv3 feature of its class shrinks from about 86° to about 68°. The MLP is drawn, as in Fig. 1 of the paper, as a straight jump that lands farther from the class feature; this illustrates its lower alignment in Table 4 and is not a measurement on this image.
+<!-- hero-caption:end --></figcaption>
+      </figure>
+    </div>
+
+    <section class="kit-section kit-container" id="tldr">
+      <p class="page-tldr"><strong>TL;DR</strong> DINOde aligns frozen CLIP text embeddings with frozen DINOv3 features by moving them along a learned ODE trajectory on the unit sphere instead of a one-step MLP projection.</p>
+    </section>
+
+    <section class="kit-section kit-container" id="abstract">
+      <h2>Abstract</h2>
+      <!-- abstract:start -->
+<p>Open-vocabulary semantic segmentation (OVSS) leverages textual semantics to segment objects beyond predefined categories. While the self-supervised model DINOv3 provides strong structured visual representations, its lack of native textual alignment hinders direct application to OVSS. To bridge this gap, we propose DINOde, an ODE-based framework that continuously aligns CLIP text embeddings to the DINO visual manifold. Our approach employs two complementary components: (i) <i>Semantic Text Flow</i> (STF), which evolves text embeddings toward the DINO manifold through a continuous ODE trajectory, and (ii) <i>Global Context Flow</i> (GCF), which progressively refines the holistic image representation carried by DINO’s CLS token. To preserve the hyperspherical geometry of the feature space during this evolution, we further introduce <i>Velocity Tangent Projection</i>, which constrains the learned velocity field to the tangent space through projection. By modeling alignment as a continuous trajectory, DINOde avoids the manifold entanglement inherent in discrete MLP projections and yields more robust cross-modal alignment. Extensive experiments demonstrate that DINOde consistently outperforms existing methods and achieves state-of-the-art performance across multiple OVSS benchmarks. The code is available at <a href="https://github.com/yoon307/DINOde">https://github.com/yoon307/DINOde</a>.</p>
+<!-- abstract:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="method">
+      <h2>Method</h2>
+      <p>DINOv3 gives sharp, well-localised patch features but has no text side. A simple way to give it one is an MLP that maps CLIP text embeddings into the DINOv3 feature space in a single step. DINOde instead learns a velocity field and integrates it, so each text embedding travels along a continuous trajectory on the unit sphere and the mapping can follow the curved geometry of the two feature spaces rather than cutting straight across.</p>
+      <figure class="kit-figure">
+        <img src="media/fig1_teaser.jpg" alt="Fig. 1 of the paper: a text embedding moves step by step toward the DINO pooled feature on the unit sphere while the segmentation improves; a discrete MLP alignment takes one straight jump" loading="lazy" width="1600" height="843">
+        <figcaption>Fig. 1 of the paper. The text embedding moves toward the DINO visual manifold step by step, and the segmentation improves with every step; a discrete MLP alignment takes one straight jump.</figcaption>
+      </figure>
+      <figure class="kit-figure">
+        <img src="media/fig2_method.png" alt="Fig. 2 of the paper: overview of DINOde with Semantic Text Flow, Global Context Flow, Velocity Tangent Projection and inference" loading="lazy" width="1600" height="795">
+        <figcaption>Fig. 2 of the paper: overview of DINOde.</figcaption>
+      </figure>
+      <p><strong>Semantic Text Flow (STF)</strong> projects the CLIP text embedding to the DINOv3 dimension and integrates a time-conditioned velocity network over ten Euler steps (<i>dt</i>&nbsp;=&nbsp;0.1). The end point is the text anchor that is compared with every DINOv3 patch token.</p>
+      <p><strong>Velocity Tangent Projection (VTP)</strong> removes the radial part of the velocity, so every step moves in the tangent plane of the sphere and the embedding keeps unit norm.</p>
+      <p><strong>Global Context Flow (GCF)</strong> refines DINOv3's [CLS] token with a second flow. In training, the pooled patch feature and the refined [CLS] token form the image side of a CLIP-style contrastive loss on COCO image–caption pairs; no masks are used.</p>
+      <p>At test time the class names (averaged over prompt templates) pass through STF once and are cached; segmentation is the cosine similarity between these anchors and the patch tokens, with sliding-window inference.</p>
+    </section>
+
+    <section class="kit-section kit-container" id="flow-section">
+      <h2>Segmentation along the ODE trajectory</h2>
+      <p>Segmentation maps obtained with the text anchors <b>z</b><sub><i>t</i><sub><i>k</i></sub></sub> after <i>k</i> of the ten Euler steps (<i>t</i>&nbsp;=&nbsp;<i>k</i>/10), computed with the released checkpoint as in Fig. 3 of the paper. The one-step MLP baseline of Table 1 (a), which shares the backbone and has a comparable number of parameters, and the ground truth are given for reference; the slider moves along the trajectory and class names appear under the pointer.</p>
+      <div id="flow" class="page-viewer"></div>
+      <p class="page-caption">Selected examples from the validation sets of four benchmarks without a background class, chosen among the images where DINOde improves most over its step-0 anchors and over the one-step MLP; the benchmark averages are in Tables 2 and 5. Maps include the PAMR refinement used in the paper's figures.</p>
+      <noscript><p>The interactive examples need JavaScript.</p></noscript>
+    </section>
+
+    <section class="kit-section kit-container" id="results">
+      <h2>Results</h2>
+      <!-- results-intro:start -->
+<p>DINOde reaches the best average mIoU over the eight benchmarks and is best on six of the eight both without and with mask refinement (Table 5). Its gain over Talk2DINO* with the same DINOv3 backbone shows that the improvement does not come from the backbone alone.</p>
+
+<!-- results-intro:end -->
+      <!-- table-main:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th>Model</th><th class="kit-left">Visual Encoder</th><th>V20</th><th>C59</th><th>Stuff</th><th>City</th><th>ADE</th><th>V21</th><th>C60</th><th>Object</th><th>Avg</th></tr>
+</thead>
+<tbody>
+<tr class="kit-group"><th colspan="11">without Mask Refinement</th></tr>
+<tr><td>MaskCLIP <span class="page-venue">(ECCV&#x27;22)</span></td><td class="kit-left">CLIP</td><td>29.4</td><td>12.4</td><td>8.8</td><td>11.5</td><td>7.2</td><td>23.3</td><td>11.7</td><td>7.2</td><td>13.9</td></tr>
+<tr><td>SCLIP <span class="page-venue">(ECCV&#x27;24)</span></td><td class="kit-left">CLIP</td><td>70.6</td><td>25.2</td><td>17.6</td><td>21.3</td><td>10.9</td><td>44.0</td><td>22.3</td><td>26.9</td><td>29.9</td></tr>
+<tr><td>ClearCLIP <span class="page-venue">(ECCV&#x27;24)</span></td><td class="kit-left">CLIP</td><td>80.0</td><td>29.6</td><td>19.9</td><td>27.9</td><td>15.0</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>NACLIP <span class="page-venue">(WACV&#x27;25)</span></td><td class="kit-left">CLIP</td><td>78.7</td><td>32.1</td><td>21.4</td><td>31.4</td><td>17.3</td><td>52.2</td><td>28.7</td><td>29.9</td><td>36.5</td></tr>
+<tr><td>dino.txt <span class="page-venue">(CVPR&#x27;25)</span></td><td class="kit-left">DINOv2(reg)</td><td>62.1</td><td>30.9</td><td>20.9</td><td>32.1</td><td>20.6</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>FreeDA <span class="page-venue">(CVPR&#x27;24)</span></td><td class="kit-left">DINOv2</td><td>71.8</td><td>35.4</td><td>24.2</td><td>32.3</td><td>19.4</td><td>44.9</td><td>31.1</td><td>24.6</td><td>35.5</td></tr>
+<tr><td>FreeDA <span class="page-venue">(CVPR&#x27;24)</span></td><td class="kit-left">CLIP+DINOv2</td><td>85.7</td><td>39.7</td><td>26.3</td><td>33.6</td><td>21.4</td><td>44.1</td><td>34.8</td><td>33.9</td><td>39.9</td></tr>
+<tr><td>ProxyCLIP <span class="page-venue">(ECCV&#x27;24)</span></td><td class="kit-left">CLIP+DINOv2(reg)</td><td>85.2</td><td>36.2</td><td>24.6</td><td>35.2</td><td>21.6</td><td>56.6</td><td>33.0</td><td>36.7</td><td>41.1</td></tr>
+<tr><td>ProxyCLIP <span class="page-venue">(ECCV&#x27;24)</span></td><td class="kit-left">CLIP+DINO</td><td>83.2</td><td>37.7</td><td>25.6</td><td>40.1</td><td>22.6</td><td>60.6</td><td>34.5</td><td>39.2</td><td>43.0</td></tr>
+<tr><td>CLIPer <span class="page-venue">(ICCV&#x27;25)</span></td><td class="kit-left">CLIP</td><td>88.2</td><td>39.8</td><td>25.8</td><td>-</td><td>21.8</td><td>61.2</td><td>34.3</td><td>39.6</td><td>-</td></tr>
+<tr><td>Talk2DINO <span class="page-venue">(ICCV&#x27;25)</span></td><td class="kit-left">DINOv2(reg)</td><td>87.1</td><td>39.1</td><td>27.0</td><td>35.8</td><td>21.1</td><td>60.1</td><td>34.2</td><td>37.6</td><td>42.8</td></tr>
+<tr><td>Talk2DINO* <span class="page-venue">(ICCV&#x27;25)</span></td><td class="kit-left">DINOv3</td><td><u>87.7</u></td><td><u>43.0</u></td><td><strong>32.6</strong></td><td><u>40.8</u></td><td><u>24.2</u></td><td><u>65.9</u></td><td><u>37.9</u></td><td><strong>48.6</strong></td><td><u>47.6</u></td></tr>
+<tr class="kit-ours"><td>Ours</td><td class="kit-left">DINOv3</td><td><strong>91.1</strong></td><td><strong>44.5</strong></td><td><u>31.6</u></td><td><strong>45.4</strong></td><td><strong>25.4</strong></td><td><strong>69.2</strong></td><td><strong>40.7</strong></td><td><u>48.0</u></td><td><strong>49.5</strong></td></tr>
+<tr class="kit-group"><th colspan="11">with Mask Refinement</th></tr>
+<tr><td>SCLIP <span class="page-venue">(ECCV&#x27;24)</span></td><td class="kit-left">CLIP</td><td>76.3</td><td>27.4</td><td>18.7</td><td>23.9</td><td>11.8</td><td>47.8</td><td>23.8</td><td>26.9</td><td>32.1</td></tr>
+<tr><td>NACLIP <span class="page-venue">(WACV&#x27;25)</span></td><td class="kit-left">CLIP</td><td>84.5</td><td>36.4</td><td>24.6</td><td>37.1</td><td>19.6</td><td>57.9</td><td>36.4</td><td>34.6</td><td>41.4</td></tr>
+<tr><td>FreeDA <span class="page-venue">(CVPR&#x27;24)</span></td><td class="kit-left">DINOv2</td><td>75.2</td><td>39.0</td><td>27.0</td><td>33.1</td><td>21.3</td><td>45.3</td><td>34.3</td><td>26.7</td><td>37.7</td></tr>
+<tr><td>FreeDA <span class="page-venue">(CVPR&#x27;24)</span></td><td class="kit-left">CLIP+DINOv2</td><td>87.1</td><td>42.4</td><td>28.1</td><td>33.8</td><td>22.6</td><td>55.4</td><td>37.1</td><td>36.1</td><td>42.8</td></tr>
+<tr><td>ProxyCLIP <span class="page-venue">(ECCV&#x27;24)</span></td><td class="kit-left">CLIP+DINOv2(reg)</td><td>85.8</td><td>37.6</td><td>25.6</td><td>37.5</td><td>22.5</td><td>59.4</td><td>34.6</td><td>39.0</td><td>42.8</td></tr>
+<tr><td>ProxyCLIP <span class="page-venue">(ECCV&#x27;24)</span></td><td class="kit-left">CLIP+DINO</td><td>83.2</td><td>38.0</td><td>26.2</td><td><u>41.0</u></td><td>22.6</td><td>60.7</td><td>34.7</td><td>39.4</td><td>43.2</td></tr>
+<tr><td>CLIPer <span class="page-venue">(ICCV&#x27;25)</span></td><td class="kit-left">CLIP</td><td><u>90.0</u></td><td>43.6</td><td>28.7</td><td>-</td><td>24.4</td><td><strong>69.8</strong></td><td>38.0</td><td>43.3</td><td>-</td></tr>
+<tr><td>Talk2DINO <span class="page-venue">(ICCV&#x27;25)</span></td><td class="kit-left">DINOv2(reg)</td><td>89.8</td><td>42.7</td><td>29.6</td><td>38.4</td><td>22.9</td><td>66.1</td><td>37.3</td><td>42.3</td><td>46.1</td></tr>
+<tr><td>Talk2DINO* <span class="page-venue">(ICCV&#x27;25)</span></td><td class="kit-left">DINOv3</td><td>88.2</td><td><u>44.3</u></td><td><strong>33.8</strong></td><td>40.5</td><td><u>24.8</u></td><td><u>67.0</u></td><td><u>39.2</u></td><td><strong>50.4</strong></td><td><u>48.5</u></td></tr>
+<tr class="kit-ours"><td>Ours</td><td class="kit-left">DINOv3</td><td><strong>91.6</strong></td><td><strong>45.3</strong></td><td><u>32.1</u></td><td><strong>46.2</strong></td><td><strong>25.9</strong></td><td><strong>69.8</strong></td><td><strong>41.1</strong></td><td><u>48.4</u></td><td><strong>50.1</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p class="page-caption">Table 5. Quantitative comparison with state-of-the-art methods. <strong>Bold</strong> and <u>Underline</u> denote the best and second-best results, respectively.</p>
+<!-- table-main:end -->
+      <h3>Continuous versus discrete alignment</h3>
+      <!-- results-steps:start -->
+<p>Compared with an MLP of comparable size, the flow raises the average mIoU from 47.7 to 49.5 with ten ODE steps, and five steps already exceed the MLP (Table 2). It also keeps the geometry of the text space better: nearest-neighbour overlap, geodesic consistency and class structure stay closer to the original CLIP space than with the MLP (Table 4).</p>
+<!-- results-steps:end -->
+      <!-- table-steps:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th>Align Method</th><th>N<sub>step</sub></th><th>V20</th><th>C59</th><th>Stuff</th><th>City</th><th>ADE</th><th>V21</th><th>C60</th><th>Object</th><th>Avg</th></tr>
+</thead>
+<tbody>
+<tr><td>MLP-based</td><td>-</td><td>88.4</td><td>43.2</td><td>29.7</td><td>42.5</td><td>23.2</td><td>68.0</td><td>39.6</td><td>46.7</td><td>47.7</td></tr>
+<tr><td rowspan="3">ODE-based</td><td>5</td><td>89.7</td><td>44.4</td><td>31.7</td><td>43.5</td><td>25.2</td><td>66.7</td><td>40.4</td><td>48.0</td><td>48.7</td></tr>
+<tr><td class="page-r">10</td><td>91.1</td><td>44.5</td><td>31.6</td><td>45.4</td><td>25.4</td><td>69.2</td><td>40.7</td><td>48.0</td><td>49.5</td></tr>
+<tr><td class="page-r">50</td><td>91.0</td><td>44.1</td><td>31.9</td><td>46.1</td><td>25.4</td><td>69.1</td><td>40.2</td><td>48.5</td><td>49.6</td></tr>
+</tbody>
+</table>
+</div>
+<p class="page-caption">Table 2. Ablation study on the number of ODE steps (N<sub>step</sub>).</p>
+<!-- table-steps:end -->
+      <!-- table-geometry:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th>Geometric Criterion</th><th>MLP</th><th>STF(Ours)</th></tr>
+</thead>
+<tbody>
+<tr><td>(i) <i>Neighborhood preservation</i></td><td>0.575</td><td><strong>0.601</strong></td></tr>
+<tr><td>(ii) <i>Angular / geodesic consistency</i></td><td>0.693</td><td><strong>0.712</strong></td></tr>
+<tr><td>(iii) <i>Class-structure preservation</i></td><td>0.843</td><td><strong>0.871</strong></td></tr>
+<tr><td>(iv) <i>Alignment-space compactness</i></td><td>0.412</td><td><strong>0.423</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p class="page-caption">Table 4. Geometric diagnostics of manifold preservation. STF consistently outperforms the MLP baseline across all criteria.</p>
+<!-- table-geometry:end -->
+      <p class="page-more">More in the <a href="https://arxiv.org/abs/2607.21371">paper</a>: the component ablation (Table 1), other DINOv3 and CLIP backbones (Table 3), and, in the supplementary material, ODE solvers, PEFT baselines, non-DINO backbones and natural-language queries.</p>
+    </section>
+
+    <section class="kit-section kit-container" id="compare-section">
+      <h2>Qualitative comparison</h2>
+      <p>Predictions of FreeDA, Talk2DINO* and DINOde with mask refinement on the same validation images, as in Fig. 4 of the paper; Talk2DINO* denotes Talk2DINO with a DINOv3 backbone. The divider separates the two methods selected below, and class names appear under the pointer.</p>
+      <div id="compare" class="page-viewer"></div>
+      <p class="page-caption">Selected examples, chosen among the images where DINOde improves most over FreeDA and Talk2DINO*; Table 5 reports the full benchmarks. Where a benchmark palette gives two classes the same colour, the tooltip names both ("person or bicycle").</p>
+      <noscript><p>The interactive examples need JavaScript.</p></noscript>
+    </section>
+
+    <section class="kit-section kit-container" id="bibtex">
+      <h2>BibTeX</h2>
+      <div class="kit-bibtex">
+        <button class="kit-btn" data-copy="bibtex-text">Copy</button>
+        <!-- bibtex:start -->
+<pre id="bibtex-text">@inproceedings{yoon2026dinode,
+  title     = {{DINOde}: Continuous Vision-Text Alignment for Open-Vocabulary Semantic Segmentation},
+  author    = {Yoon, Sung-Hoon and Kwon, Hoyong and Oh, Changgyoon and Yoon, Kuk-Jin},
+  booktitle = {Proceedings of the European Conference on Computer Vision (ECCV)},
+  year      = {2026}
+}</pre>
+<!-- bibtex:end -->
+      </div>
+    </section>
+
+    <section class="kit-section kit-container" id="acknowledgements">
+      <h2>Acknowledgements</h2>
+      <!-- acknowledgements:start -->
+<p>This research was supported by the National Research Foundation (NRF) funded by the Korean government (MSIT) (No. RS-2026-25561904) and by the National Research Foundation of Korea(NRF) grant funded by the Korea government(MSIT) (RS-2026-25473963).</p>
+<!-- acknowledgements:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="credits">
+      <h2>Data credits</h2>
+      <p>The example images and annotations come from the validation sets of five benchmarks and are shown for research under each dataset's terms (<a href="licenses/README.md">details and per-image COCO credits</a>).</p>
+      <ul class="page-credits">
+        <li><strong>PASCAL VOC.</strong> Everingham et al., The PASCAL Visual Object Classes (VOC) Challenge, IJCV 2010. Images from Flickr, used under the Flickr terms of use.</li>
+        <li><strong>PASCAL-Context.</strong> Mottaghi et al., The Role of Context for Object Detection and Semantic Segmentation in the Wild, CVPR 2014.</li>
+        <li><strong>COCO-Stuff.</strong> Lin et al., Microsoft COCO: Common Objects in Context, ECCV 2014; Caesar et al., COCO-Stuff: Thing and Stuff Classes in Context, CVPR 2018. Annotations CC BY 4.0; each image under its own Flickr licence.</li>
+        <li><strong>Cityscapes.</strong> Cordts et al., The Cityscapes Dataset for Semantic Urban Scene Understanding, CVPR 2016 (<a href="https://www.cityscapes-dataset.com/">cityscapes-dataset.com</a>).</li>
+        <li><strong>ADE20K.</strong> Zhou et al., Scene Parsing through ADE20K Dataset, CVPR 2017.</li>
+      </ul>
+      <!-- coco-credits:start -->
+<p class="page-caption">Images of the COCO-Stuff examples: <a href="https://www.flickr.com/photo.gne?id=7885970872">Flickr photo 1</a> (<a href="http://creativecommons.org/licenses/by/2.0/">Attribution License</a>); <a href="https://www.flickr.com/photo.gne?id=5101929759">Flickr photo 2</a> (<a href="http://creativecommons.org/licenses/by-nc-sa/2.0/">Attribution-NonCommercial-ShareAlike License</a>); <a href="https://www.flickr.com/photo.gne?id=2708564093">Flickr photo 3</a> (<a href="http://creativecommons.org/licenses/by/2.0/">Attribution License</a>); <a href="https://www.flickr.com/photo.gne?id=6661027919">Flickr photo 4</a> (<a href="http://creativecommons.org/licenses/by-nc-sa/2.0/">Attribution-NonCommercial-ShareAlike License</a>); <a href="https://www.flickr.com/photo.gne?id=8246389680">Flickr photo 5</a> (<a href="http://creativecommons.org/licenses/by/2.0/">Attribution License</a>).</p>
+<!-- coco-credits:end -->
+    </section>
+  </main>
+
+  <footer class="kit-footer kit-container">
+    <p>DINOde, ECCV 2026</p>
+  </footer>
+
+  <script type="module">
+    import { initPage, PHONE } from "./kit/page.js";
+    import { mountFlow } from "./js/flow.js";
+    import { mountCompare } from "./js/compare.js";
+    initPage();
+    // the hero's <source media> is chosen only at load: follow the phone breakpoint when the window changes
+    const hero = document.querySelector("video[data-hero]");
+    const phone = window.matchMedia(PHONE);
+    phone.addEventListener("change", () => {
+      const playing = !hero.paused;
+      hero.poster = phone.matches ? hero.dataset.phonePoster : hero.dataset.desktopPoster;
+      hero.load();
+      if (playing) hero.play().catch(() => (hero.controls = true));
+    });
+    fetch("data/examples.json")
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
+      .then((data) => {
+        mountFlow(document.getElementById("flow"), data);
+        mountCompare(document.getElementById("compare"), data);
+      })
+      .catch(() => {
+        for (const id of ["flow", "compare"]) {
+          document.getElementById(id).textContent = "The interactive examples could not be loaded.";
+        }
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diffusion-Guided Weakly Supervised Semantic Segmentation</title>
+  <meta name="description" content="DiG brings a diffusion model trained without labels into weakly supervised semantic segmentation: its features give ViT class activation maps the locality they lack (LFCA), and its noised-and-denoised images keep patch affinities consistent (PAC).">
+  <meta property="og:title" content="DiG: Diffusion-Guided Weakly Supervised Semantic Segmentation">
+  <meta property="og:description" content="DiG brings a diffusion model trained without labels into weakly supervised semantic segmentation: its features give ViT class activation maps the locality they lack (LFCA), and its noised-and-denoised images keep patch affinities consistent (PAC).">
+  <meta property="og:image" content="https://kwonhoyong3.github.io/DiG/media/thumbnail.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+  <header class="kit-header kit-container kit-container--wide">
+    <h1 class="kit-title">Diffusion-Guided Weakly Supervised Semantic Segmentation</h1>
+    <p class="kit-venue">ECCV 2024</p>
+    <p class="kit-authors">
+      <a href="https://mip-dgist.github.io/">Sung-Hoon Yoon</a>,
+      <a href="https://kwonhoyong3.github.io/">Hoyong Kwon</a><sup>*</sup>,
+      <a href="https://vi.kaist.ac.kr/pages/people/">Jaeseok Jeong</a><sup>*</sup>,
+      <a href="https://daeheepark.github.io/">Daehee Park</a>,
+      <a href="https://vi.kaist.ac.kr/">Kuk-Jin Yoon</a>
+    </p>
+    <p class="page-affil">KAIST&ensp;&ensp;<sup>*</sup>Equal contribution</p>
+    <ul class="kit-links">
+      <li><a class="kit-btn" href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06482.pdf">Paper</a></li>
+      <li><a class="kit-btn" href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06482-supp.pdf">Supplementary</a></li>
+      <li><a class="kit-btn" href="https://github.com/yoon307/DiG">Code</a></li>
+      <li><a class="kit-btn" href="https://drive.google.com/drive/folders/1bjcjMXS8_Q0SvRkChp9gGeygpJm7wGr0?usp=sharing">Models</a></li>
+      <li><a class="kit-btn" href="#bibtex">BibTeX</a></li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="kit-container kit-container--wide">
+      <figure class="kit-figure">
+        <video class="page-hero" data-hero data-autoplay autoplay muted loop playsinline controls preload="auto" poster="media/hero/hero.jpg" data-phone-poster="media/hero/hero-phone.jpg" aria-label="On one PASCAL VOC image: the CAM of MCTformer-V2, K-means clusters of the DDPM features, DiG's Diffusion-CAM from LFCA, and DiG's CAM">
+          <source media="(max-width: 600px)" src="media/hero/hero-phone.mp4" type="video/mp4">
+          <source src="media/hero/hero.mp4" type="video/mp4">
+        </video>
+        <figcaption>Outputs of the released models on a PASCAL VOC image (a selected example): the CAM of MCTformer-V2 (official weights), K-means clusters of the DDPM features, DiG's Diffusion-CAM from LFCA, and DiG's CAM.</figcaption>
+      </figure>
+    </div>
+
+    <section class="kit-section kit-container" id="tldr">
+      <p class="page-tldr"><strong>TL;DR</strong> DiG brings a diffusion model trained without labels into weakly supervised semantic segmentation: its features give ViT class activation maps the locality they lack (LFCA), and its noised-and-denoised images keep patch affinities consistent (PAC).</p>
+    </section>
+
+    <section class="kit-section kit-container" id="abstract">
+      <h2>Abstract</h2>
+      <!-- abstract:start -->
+<p>Weakly Supervised Semantic Segmentation (WSSS) with classification labels typically uses Class Activation Maps to localize the object based on Convolutional Neural Networks (CNN). With limited receptive fields, CNN-based CAMs often fail to localize the whole object. The emergence of a Vision Transformer (ViT) alleviates the problem with superior performance, but the lack of locality in ViT introduces a new challenge. Inspired by the ability of Denoising Diffusion Probabilistic Models (DDPM) to capture high-level semantic information, we bring diffusion models to WSSS to resolve the problem. Firstly, to fuse and semantically align the information between DDPM and ViT, we design the Locality Fusion Cross Attention (LFCA) module. Using the aggregated features from the denoising process of the pretrained DDPM, LFCA generates CAMs (i.e. Diffusion-CAMs) that provide locality information to CAMs from ViT (i.e. ViT-CAMs). Secondly, by adding noise to the original image and denoising it with DDPM, we obtain a denoised image that can be leveraged as an augmented sample. To effectively guide ViT in excavating the relation between the patches, we devise the Patch Affinity Consistency (PAC) between the outputs of the original image and the denoised image. Extensive ablation studies support the superiority of the proposed method. Our method achieves new state-of-the-art performance on two widely used datasets in WSSS; PASCAL VOC 2012 and MS-COCO 2014. The code is available at <a href="https://github.com/yoon307/DiG">https://github.com/yoon307/DiG</a>.</p>
+      <!-- abstract:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="motivation">
+      <h2>Motivation</h2>
+      <p>Transitioning to CAMs extraction using Vision Transformers (ViT) mitigates the under-activation issue of CNN-based CAMs, but ViTs may not exhibit the same level of proficiency in capturing fine-grained local patterns. Meanwhile, the feature representation from DDPM has the capability to capture high-level semantic information, and diffusion models can be trained in a label-free manner, which makes them apt for use in WSSS.</p>
+      <p>K-means clusters of the DDPM features that DiG uses, as in Fig. 1(a) of the paper; the DDPM was trained on PASCAL VOC images without labels. The slider sets K, and pointing at a cluster highlights it.</p>
+      <figure class="kit-figure page-viewer" id="clusters-figure">
+        <div id="clusters-viewer"><p class="page-noscript">The interactive viewers need JavaScript.</p></div>
+        <figcaption><!-- cluster-caption:start -->
+K-means clusters of the features from the middle block and the decoder blocks of the DDPM&#x27;s U-Net at t = 0 to 4 (averaged), on a 28 × 28 grid of the 224 × 224 centre crop of the photo; this setting and the default K = 3 were chosen by agreement with the ground truth.
+        <!-- cluster-caption:end --> Colors are cluster ids, not classes. Selected examples.</figcaption>
+      </figure>
+    </section>
+
+    <section class="kit-section kit-container" id="method">
+      <h2>Method</h2>
+      <figure class="kit-figure">
+        <a href="media/fig2_framework_full.png"><img src="media/fig2_framework.png" width="1600" height="823" alt="The DiG framework: an image goes into a ViT with class tokens and into a frozen DDPM at several time steps; LFCA fuses ViT queries with the aggregated diffusion features into a Diffusion-CAM that supervises the ViT CAM; PAC compares the refined CAMs of the image and of its denoised copy."></a>
+        <figcaption>Fig. 2 of the paper. The image x<sub>0</sub> is input into ViT with C class tokens and frozen DDPM with different time steps t. The Key (K<sub>f</sub>) and Value (V<sub>f</sub>) are made from the aggregated diffusion features; Query (Q) is extracted from patch tokens in later ViT layers. LFCA uses them to generate the Diffusion-CAM A<sub>f</sub>; after a few training epochs of alignment, an L1 loss between A and A<sub>f</sub> propagates diffusion-based semantic locality. Classification loss is omitted for simplicity.</figcaption>
+      </figure>
+      <p><strong>Locality Fusion Cross Attention (LFCA).</strong> Using the aggregated features from the denoising process of the pretrained DDPM, LFCA generates CAMs (i.e. Diffusion-CAMs) that provide locality information to CAMs from ViT (i.e. ViT-CAMs). It brings query tokens from the class-aligned patches of ViT and key/value tokens from the diffusion feature, which is derived from the middle layer of the U-Net-based DDPM, and fuses them with cross attention. After sufficient alignment, the Diffusion-CAMs are used to train the ViT-CAMs.</p>
+      <p><strong>Patch Affinity Consistency (PAC).</strong> Adding noise to the original image and denoising it with DDPM gives a denoised image that can be leveraged as an augmented sample: it undergoes a human-imperceivable yet significant amount of degradation all the while semantic features persist. PAC imposes a similarity constraint between the patch affinities of the original and the denoised image, guiding the patch affinity, a parameter difficult to regularize using mere classification loss. PAC uses t = 60.</p>
+      <p>LFCA and PAC are attached to the baseline only during training and removed at inference, so DiG has the same computational cost as the baseline at inference.</p>
+      <h3>Patch affinity on original and denoised images</h3>
+      <p>The affinity of one patch of x<sub>0</sub> on x<sub>0</sub> and on the denoised x&#771;<sub>0</sub>, with t setting how much noise is added before denoising (Fig. 5 of the paper); pointing at x<sub>0</sub> picks the patch. At t = 60 the denoised image is perceptually indistinguishable yet augmented enough for the network to discern; at t = 300 it is noticeably different, to the point that the patch affinity may deviate too much from that of the original image.</p>
+      <figure class="kit-figure page-viewer" id="pac-figure">
+        <div id="pac-viewer"></div>
+        <figcaption>DiG's ViT on the 224 &times; 224 centre crop of PASCAL VOC images. x<sub>t</sub> and x&#771;<sub>0</sub> come from the released DDPM with one fixed noise sample per image; x&#771;<sub>0</sub> is predicted from x<sub>t</sub> in one step, as in the released training code. Patch affinity: the patch's row of A<sub>aff</sub>, the patch-to-patch attention summed over the ViT layers; both maps use the colour scale of the x<sub>0</sub> map, so a weaker affinity on x&#771;<sub>0</sub> shows as weaker. Refined CAM: A<sub>ref</sub>, which L<sub>pac</sub> compares between x<sub>0</sub> and x&#771;<sub>0</sub>. Selected examples.</figcaption>
+      </figure>
+      <figure class="kit-figure" id="method-video">
+        <video controls muted playsinline preload="metadata" poster="media/method/dig-method.jpg" aria-label="Video: the problem, LFCA, PAC and results, with outputs of the released models">
+          <source src="media/method/dig-method.mp4" type="video/mp4">
+        </video>
+        <figcaption>The problem, LFCA, PAC and the results, with outputs of the released models on PASCAL VOC images. MCTformer-V2 uses its official weights; DiG's CAMs also reflect PAC and Min-Max K pooling, and Table 1 separates the effects.</figcaption>
+      </figure>
+    </section>
+
+    <section class="kit-section kit-container" id="results">
+      <h2>Results</h2>
+      <h3>CAMs of MCTformer-V2 and DiG</h3>
+      <p>CAMs of MCTformer-V2 and DiG on the same image, on either side of a movable divider. Either side can also show the ground truth, the photo or DiG's Diffusion-CAM; images with several classes have one map per class.</p>
+      <figure class="kit-figure page-viewer" id="cams-figure">
+        <div id="cams-viewer"></div>
+        <figcaption>Selected examples from the PASCAL VOC 2012 <i>train</i> set, among the images where DiG's seed IoU is at least 0.10 above MCTformer-V2's. CAMs as evaluated: refined CAMs averaged over a horizontal flip, without CRF; MCTformer-V2 uses its official weights. DiG also replaces global average pooling with Min-Max K pooling; Table 1 separates the effects. Diffusion-CAM: DiG's LFCA output, a training-time signal not used at test time, computed at 224 &times; 224.</figcaption>
+      </figure>
+      <p>Compared to the current state-of-the-art, the proposed method exhibits significantly superior performance in both seed and mask quality (Table 2), and the segmentation model trained on its pseudo labels reaches 73.9% and 73.7% on PASCAL VOC <i>val</i> and <i>test</i> (Table 3). Table 1 shows the contribution of each component.</p>
+      <!-- table2:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th class="kit-left">Methods</th><th>Backbone</th><th>Seed</th><th>Post-processing</th><th>Mask</th></tr>
+</thead>
+<tbody>
+<tr><td class="kit-left">OC-CSE <span class="page-venue">(ICCV&#x27;21)</span></td><td>WRN38</td><td>56.0</td><td>PSA</td><td>66.9</td></tr>
+<tr><td class="kit-left">CPN <span class="page-venue">(ICCV&#x27;21)</span></td><td>WRN38</td><td>57.4</td><td>PSA</td><td>67.8</td></tr>
+<tr><td class="kit-left">PPC <span class="page-venue">(CVPR&#x27;22)</span></td><td>WRN38</td><td>61.5</td><td>IRN</td><td>70.1</td></tr>
+<tr><td class="kit-left">ReCAM <span class="page-venue">(CVPR&#x27;22)</span></td><td>RN50</td><td>54.8</td><td>IRN</td><td>70.5</td></tr>
+<tr><td class="kit-left">RIB <span class="page-venue">(NeurIPS&#x27;21)</span></td><td>RN50</td><td>56.5</td><td>IRN</td><td>70.6</td></tr>
+<tr><td class="kit-left">AEFT <span class="page-venue">(ECCV&#x27;22)</span></td><td>WRN38</td><td>56.0</td><td>PSA</td><td>71.0</td></tr>
+<tr><td class="kit-left">ACR <span class="page-venue">(CVPR&#x27;23)</span></td><td>WRN38</td><td>60.3</td><td>IRN</td><td>72.3</td></tr>
+<tr><td class="kit-left">Mat-Label <span class="page-venue">(ICCV&#x27;23)</span></td><td>RN50</td><td>62.3</td><td>IRN</td><td>72.9</td></tr>
+<tr><td class="kit-left">MCTformer <span class="page-venue">(CVPR&#x27;22)</span></td><td>DeiT-S</td><td>61.7</td><td>PSA</td><td>69.1</td></tr>
+<tr><td class="kit-left">LPCAM <span class="page-venue">(CVPR&#x27;23)</span></td><td>DeiT-S</td><td>63.5</td><td>PSA</td><td>70.8</td></tr>
+<tr><td class="kit-left">FPR <span class="page-venue">(ICCV&#x27;23)</span></td><td>DeiT-S</td><td>63.8</td><td>-</td><td>-</td></tr>
+<tr><td class="kit-left">USAGE <span class="page-venue">(ICCV&#x27;23)</span></td><td>DeiT-S</td><td>67.7</td><td>PSA</td><td>72.8</td></tr>
+<tr class="kit-ours"><td class="kit-left">Ours</td><td>DeiT-S</td><td><strong>69.3</strong></td><td>IRN</td><td><strong>73.3</strong></td></tr>
+<tr class="kit-ours"><td class="kit-left">Ours</td><td>DeiT-S</td><td><strong>69.3</strong></td><td>PSA</td><td><strong>74.3</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p class="page-caption">Table 2. Comparison of our method with the state-of-the-art WSSS (multi-stage) methods. mIoU Performance is evaluated on PASCAL VOC 2012 train set in both CAMs and Mask-level. The backbone for each method is listed for an equal comparison. bold represents the best results. For a fair comparison, post-processing methods applied by each approach (PSA/ IRN) are also listed in the table. Here, (W)RN refers to (wide)ResNet.</p>
+      <!-- table2:end -->
+      <!-- table3:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th class="kit-left">Methods</th><th>Backbone</th><th>VOC val</th><th>VOC test</th><th>COCO val</th></tr>
+</thead>
+<tbody>
+<tr><td class="kit-left">SIPE <span class="page-venue">(CVPR&#x27;22)</span></td><td>RN101</td><td>68.8</td><td>69.7</td><td>-</td></tr>
+<tr><td class="kit-left">RIB <span class="page-venue">(NeurIPS&#x27;21)</span></td><td>RN101</td><td>68.3</td><td>68.6</td><td>43.8</td></tr>
+<tr><td class="kit-left">FPR <span class="page-venue">(ICCV&#x27;23)</span></td><td>RN101</td><td>70.3</td><td>70.1</td><td>43.9</td></tr>
+<tr><td class="kit-left">ReCAM <span class="page-venue">(CVPR&#x27;22)</span></td><td>RN101</td><td>68.5</td><td>68.4</td><td>42.9</td></tr>
+<tr><td class="kit-left">USAGE <span class="page-venue">(ICCV&#x27;23)</span></td><td>RN101</td><td>-</td><td>-</td><td>44.3</td></tr>
+<tr class="kit-ours"><td class="kit-left">Ours</td><td>RN101</td><td><strong>71.8</strong></td><td><strong>72.4</strong></td><td><strong>46.6</strong></td></tr>
+<tr><td class="kit-left">OC-CSE <span class="page-venue">(ICCV&#x27;21)</span></td><td>WRN38</td><td>68.4</td><td>68.2</td><td>36.4</td></tr>
+<tr><td class="kit-left">CPN <span class="page-venue">(ICCV&#x27;21)</span></td><td>WRN38</td><td>67.8</td><td>68.5</td><td>-</td></tr>
+<tr><td class="kit-left">SIPE <span class="page-venue">(CVPR&#x27;22)</span></td><td>WRN38</td><td>-</td><td>-</td><td>43.6</td></tr>
+<tr><td class="kit-left">AEFT <span class="page-venue">(ECCV&#x27;22)</span></td><td>WRN38</td><td>70.9</td><td>71.7</td><td>44.8</td></tr>
+<tr><td class="kit-left">ACR <span class="page-venue">(CVPR&#x27;23)</span></td><td>WRN38</td><td>71.9</td><td>71.9</td><td>45.3</td></tr>
+<tr><td class="kit-left">OCR <span class="page-venue">(CVPR&#x27;23)</span></td><td>WRN38</td><td>72.7</td><td>72.0</td><td>42.5</td></tr>
+<tr class="kit-group"><th colspan="5">ViT-based methods</th></tr>
+<tr><td class="kit-left">MCT <span class="page-venue">(CVPR&#x27;22)</span></td><td>WRN38</td><td>71.9</td><td>71.6</td><td>42.0</td></tr>
+<tr><td class="kit-left">LPCAM <span class="page-venue">(CVPR&#x27;23)</span></td><td>WRN38</td><td>72.6</td><td>72.4</td><td>42.8</td></tr>
+<tr><td class="kit-left">USAGE <span class="page-venue">(ICCV&#x27;23)</span></td><td>WRN38</td><td>71.9</td><td>72.8</td><td>42.7</td></tr>
+<tr class="kit-ours"><td class="kit-left">Ours</td><td>WRN38</td><td><strong>73.9</strong></td><td><strong>73.7</strong></td><td><strong>45.5</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p class="page-caption">Table 3. Comparison of mIoU (%) performance between our proposed method and existing WSSS works. Evaluation is conducted on both PASCAL VOC 2012 and MS-COCO 2014 datasets. We list the methods using only image-level classification labels in this table for a fair comparison. Bold represents the best results.</p>
+      <!-- table3:end -->
+      <!-- table1:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th class="kit-left"></th><th>ℒ<sup>†</sup><sub>cls-vit</sub></th><th>ℒ<sub>cls-vit</sub></th><th>ℒ<sup>−</sup><sub>cls-diff</sub> + ℒ<sub>lfca</sub></th><th>ℒ<sub>cls-diff</sub> + ℒ<sub>lfca</sub></th><th>ℒ<sub>pac</sub></th><th>mIoU</th></tr>
+</thead>
+<tbody>
+<tr><td class="kit-left">MCTformer</td><td>✓</td><td></td><td></td><td></td><td></td><td>63.3</td></tr>
+<tr><td class="kit-left">Baseline</td><td></td><td>✓</td><td></td><td></td><td></td><td>65.7</td></tr>
+<tr><td class="kit-left">(a)</td><td></td><td>✓</td><td>✓</td><td></td><td></td><td>66.8</td></tr>
+<tr><td class="kit-left">(b)</td><td></td><td>✓</td><td></td><td>✓</td><td></td><td>67.4</td></tr>
+<tr><td class="kit-left">(c)</td><td></td><td>✓</td><td></td><td></td><td>✓</td><td>67.3</td></tr>
+<tr><td class="kit-left">(d)</td><td></td><td>✓</td><td>✓</td><td></td><td>✓</td><td>68.2</td></tr>
+<tr><td class="kit-left">(e)</td><td>✓</td><td></td><td></td><td>✓</td><td>✓</td><td>67.9</td></tr>
+<tr class="kit-ours"><td class="kit-left">(f)</td><td></td><td>✓</td><td></td><td>✓</td><td>✓</td><td><strong>69.3</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p class="page-caption">Table 1. Ablation study on the PASCAL VOC 2012 <i>train</i> set. ℒ<sup>†</sup><sub>cls-vit</sub> refers to the multi-label soft margin loss computed between the class predictions obtained through global average pooling (GAP) and class labels. ℒ<sup>−</sup><sub>cls-diff</sub> means the loss without KL Divergence loss ℒ<sub>kl</sub>.</p>
+      <!-- table1:end -->
+      <figure class="kit-figure">
+        <a href="media/fig6_results_full.png"><img src="media/fig6_results.jpg" width="1600" height="506" alt="Segmentation results of DiG on PASCAL VOC 2012 and MS-COCO 2014: image, prediction and ground truth for several scenes."></a>
+        <figcaption>Fig. 6 of the paper: semantic segmentation visualization results on (a) VOC 2012 and (b) COCO 2014. From top to bottom: Image, Ours, GT.</figcaption>
+      </figure>
+    </section>
+
+    <section class="kit-section kit-container" id="bibtex">
+      <h2>BibTeX</h2>
+      <div class="kit-bibtex">
+        <button class="kit-btn" data-copy="bibtex-text">Copy</button>
+        <!-- bibtex:start -->
+<pre id="bibtex-text">@inproceedings{yoon2024diffusion,
+  title     = {Diffusion-Guided Weakly Supervised Semantic Segmentation},
+  author    = {Yoon, Sung-Hoon and Kwon, Hoyong and Jeong, Jaeseok and Park, Daehee and Yoon, Kuk-Jin},
+  booktitle = {Computer Vision -- ECCV 2024},
+  pages     = {393--411},
+  year      = {2024},
+  publisher = {Springer Nature Switzerland},
+  doi       = {10.1007/978-3-031-73195-2_23}
+}</pre>
+        <!-- bibtex:end -->
+      </div>
+    </section>
+
+    <section class="kit-section kit-container" id="acknowledgement">
+      <h2>Acknowledgement</h2>
+      <!-- acknowledgement:start -->
+<p>This work was supported by the National Research Foundation of Korea(NRF) grant funded by the Korea government(MSIT) (NRF2022R1A2B5B03002636).</p>
+      <!-- acknowledgement:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="credits">
+      <h2>Data credits</h2>
+      <p>The photos in the viewers and the videos are PASCAL VOC 2012 images: Everingham et al., The PASCAL Visual Object Classes (VOC) Challenge, IJCV 2010 (<a href="http://host.robots.ox.ac.uk/pascal/VOC/voc2012/">terms</a>; images from Flickr, used under the Flickr terms of use). The paper's Fig. 6 also shows MS-COCO images: Lin et al., Microsoft COCO: Common Objects in Context, ECCV 2014 (<a href="https://cocodataset.org/#termsofuse">terms</a>). Figures 2 and 6 are reproduced from the paper. See also <a href="licenses/README.md">licenses/README.md</a>.</p>
+    </section>
+  </main>
+
+  <footer class="kit-footer kit-container">
+    <p>DiG, ECCV 2024</p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

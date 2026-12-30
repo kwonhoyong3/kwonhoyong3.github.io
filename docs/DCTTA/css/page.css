@@ -1,0 +1,176 @@
+/* DC-TTA page: styles beyond the kit (kit/kit.css). */
+.page-affil {
+  margin: var(--kit-s1) 0 0;
+  color: var(--kit-text-2);
+  font-size: 15px;
+}
+.page-venue {
+  color: var(--kit-muted);
+  font-size: 12px;
+}
+
+/* "Click by click" examples */
+.page-demo {
+  margin: var(--kit-s6) 0;
+  padding: var(--kit-s5) 0;
+  border-top: 1px solid var(--kit-rule);
+  border-bottom: 1px solid var(--kit-rule);
+}
+.page-demo h3 {
+  margin: 0 0 var(--kit-s2);
+}
+.page-demo-note {
+  margin: 0 0 var(--kit-s3);
+  color: var(--kit-text-2);
+  font-size: 15px;
+}
+.page-demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kit-s2) var(--kit-s3);
+  margin: var(--kit-s3) 0;
+}
+.page-demo-label {
+  color: var(--kit-text-2);
+  font-size: 14px;
+}
+.page-demo-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--kit-s4);
+}
+.page-demo-panel {
+  margin: 0;
+  min-width: 0;
+}
+.page-demo-panel figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--kit-s1);
+}
+.page-demo-name {
+  font-family: var(--kit-font-sans);
+  font-weight: 700;
+  font-size: 18px;
+}
+.page-demo-iou {
+  font-variant-numeric: tabular-nums;
+}
+.page-demo-panel canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--kit-rule);
+}
+/* each model's click count on its image; "Done in N clicks" when it reaches 90% IoU */
+.page-demo-stage {
+  position: relative;
+}
+.page-demo-count {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(26, 26, 26, 0.68);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.page-demo-count[data-state="done"] {
+  background: #13805a;
+}
+.page-demo-units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kit-s1) var(--kit-s3);
+  margin: var(--kit-s2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--kit-text-2);
+}
+.page-demo-units i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+/* the hidden attribute must win over display rules (and the kit's .kit-btn) */
+.page-demo [hidden] {
+  display: none !important;
+}
+.page-demo-status,
+.page-demo-noc {
+  margin: var(--kit-s2) 0;
+  color: var(--kit-text-2);
+  font-size: 15px;
+}
+.page-demo-noc {
+  color: var(--kit-text);
+  font-weight: 600;
+}
+.page-demo-noc span {
+  white-space: nowrap;
+}
+.page-demo-chart {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: 132px; /* the viewBox height; its width follows the drawn width (demo.js) */
+}
+@media (max-width: 600px) {
+  .page-demo-panels {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* TL;DR, narrow figures, hero */
+.page-tldr {
+  margin: var(--kit-s5) 0 0;
+  font-size: 18px;
+  line-height: 1.55;
+}
+.page-figure-narrow {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.page-hero {
+  width: 100%;
+  height: auto;
+}
+
+/* the paper's tables: Table 1's 17 columns fit the 928 px text column; in the two-row heads the dataset names sit
+   centred over their columns and each column head aligns with its numbers (the second row has no Method cell, so the
+   kit's first-column rule must not reach it) */
+.page-table .kit-table {
+  font-size: 13px;
+}
+.page-table .kit-table th,
+.page-table .kit-table td {
+  padding: 4px 5px;
+}
+.page-table .kit-table thead th[colspan] {
+  text-align: center;
+}
+.page-table .kit-table thead tr + tr th:first-child {
+  text-align: right;
+}
+.kit-figure img {
+  height: auto;
+}
+.page-demo-bar .kit-choices {
+  margin: 0;
+}
+
+/* the second line of the title is 23.8 em long: with the wide header and this size the title is two lines from about 700 px up */
+.kit-header .kit-title {
+  font-size: clamp(26px, 3.7vw, 40px);
+}

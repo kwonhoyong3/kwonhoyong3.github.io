@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase Concentration and Shortcut Suppression for Weakly Supervised Semantic Segmentation</title>
+  <meta name="description" content="PCSS improves the class activation maps of a ViT for weakly supervised semantic segmentation in the frequency domain: magnitude mixing makes the classifier rely on phase for finer boundaries, and frequency shortcut suppression removes false-positive activations.">
+  <meta property="og:title" content="Phase Concentration and Shortcut Suppression for Weakly Supervised Semantic Segmentation">
+  <meta property="og:description" content="PCSS improves the class activation maps of a ViT for weakly supervised semantic segmentation in the frequency domain: magnitude mixing makes the classifier rely on phase for finer boundaries, and frequency shortcut suppression removes false-positive activations.">
+  <meta property="og:image" content="https://kwonhoyong3.github.io/PCSS/media/thumbnail.jpg">
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+  <header class="kit-header kit-container">
+    <h1 class="kit-title">Phase Concentration and Shortcut Suppression<span class="kit-subtitle">for Weakly Supervised Semantic Segmentation</span></h1>
+    <p class="kit-venue">ECCV 2024</p>
+    <p class="kit-authors">
+      <a href="https://kwonhoyong3.github.io/">Hoyong Kwon</a>,
+      <a href="https://vi.kaist.ac.kr/pages/people/">Jaeseok Jeong</a>,
+      <a href="https://mip-dgist.github.io/">Sung-Hoon Yoon</a>,
+      <a href="https://vi.kaist.ac.kr/">Kuk-Jin Yoon</a>
+    </p>
+    <p class="page-affil">KAIST</p>
+    <ul class="kit-links">
+      <li><a class="kit-btn" href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729.pdf">Paper</a></li>
+      <li><a class="kit-btn" href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729-supp.pdf">Supplementary</a></li>
+      <li><a class="kit-btn" href="https://link.springer.com/chapter/10.1007/978-3-031-73411-3_17">Proceedings</a></li>
+      <li><a class="kit-btn" href="https://github.com/kwonhoyong3/PCSS-WSSS">Code</a></li>
+      <li><a class="kit-btn" href="https://drive.google.com/drive/folders/1fL4ntT3FiomuzgBHT67gz9xgiBPPxfgy?usp=sharing">Models</a></li>
+      <li><a class="kit-btn" href="#bibtex">BibTeX</a></li>
+    </ul>
+  </header>
+
+  <main>
+    <!-- Hero clip: keep autoplay, muted, loop, playsinline and a poster (phones refuse to autoplay otherwise);
+         controls let visitors pause it or watch it full screen. -->
+    <div class="kit-container kit-container--wide">
+      <figure class="kit-figure">
+        <video class="page-hero" data-hero data-autoplay autoplay muted loop playsinline controls preload="auto" poster="media/hero/hero.jpg" data-phone-poster="media/hero/hero-phone.jpg" aria-label="The CAM M of the Baseline early in training (epoch 8, re-trained) on a bird image, before and after the bird's shortcut frequencies are removed; magnitude mixing illustrated on two images; then the CAM M of the Baseline and of PCSS compared with a sweeping divider">
+          <source media="(max-width: 600px)" src="media/hero/hero-phone.mp4" type="video/mp4">
+          <source src="media/hero/hero.mp4" type="video/mp4">
+        </video>
+        <figcaption><!-- hero-caption:start -->
+On the paper's Fig. 1 image, removing the bird's shortcut frequencies (filtered image) lowers the CAM <b>M</b> of the Baseline early in training (epoch 8, re-trained) on the sky: its share inside the bird rises from 9.9&nbsp;% to 13.5&nbsp;%. After training, 13.7&nbsp;% of the Baseline's CAM <b>M</b> and 41.1&nbsp;% of PCSS's lie inside the bird.
+<!-- hero-caption:end --></figcaption>
+      </figure>
+    </div>
+
+    <section class="kit-section kit-container" id="tldr">
+      <p class="page-tldr"><strong>TL;DR</strong> PCSS improves the class activation maps of a ViT for weakly supervised semantic segmentation in the frequency domain: magnitude mixing makes the classifier rely on phase for finer boundaries, and frequency shortcut suppression removes false-positive activations.</p>
+    </section>
+
+    <section class="kit-section kit-container" id="abstract">
+      <h2>Abstract</h2>
+      <!-- abstract:start -->
+<p>Weakly Supervised Semantic Segmentation (WSSS) with image-level supervision typically acquires object localization information from Class Activation Maps (CAMs). While Vision Transformers (ViTs) in WSSS have been increasingly explored for their superior performance in understanding global context, CAMs from ViT still show imprecise localization in boundary areas and false positive activation. This paper proposes a novel WSSS framework that targets these issues based on the information from the frequency domain. In our framework, we introduce the Magnitude-mixing-based Phase Concentration (MPC) module, which guides the classifier to prioritize phase information containing high-level semantic details. By perturbing and mixing the magnitude, MPC guides the classifier to accentuate and concentrate on the shape information in the phase, thereby leading to finer distinctions in CAMs boundary regions. Additionally, inspired by empirical observations that the classification "shortcut" in the frequency domain can induce false positives in CAMs, we introduce a Frequency Shortcut Suppression (FSS) module. This module aims to discourage the formation of such shortcuts, thereby mitigating false positives. The effectiveness of our approach is demonstrated by achieving new state-of-the-art performance on both PASCAL VOC 2012 and MS COCO 2014 datasets. The code is available at <a href="https://github.com/kwonhoyong3/PCSS-WSSS">https://github.com/kwonhoyong3/PCSS-WSSS</a>.</p>
+<!-- abstract:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="shortcut">
+      <h2>Frequency shortcuts and false activations</h2>
+      <p>A frequency shortcut is a simplicity bias of classification networks: the network relies on a specific frequency rather than on semantic content to classify, and models tend to show false positives in the CAMs of classes for which they attempt to find such shortcuts. Comparing the CAMs of a clean image and of the same image with its principal frequencies removed (the filtered image), as in Fig. 1 of the paper, shows that certain principal frequencies influence the entire image and cause widespread false activation regardless of the semantics; these can be regarded as shortcut frequencies.</p>
+      <div id="shortcut-viewer" class="page-viewer"></div>
+      <p class="page-caption"><!-- shortcut-caption:start -->
+CAM <b>M</b> of the Baseline early in training (epoch 8, re-trained), trained with the released code, in the experiment of Fig. 1 of the paper; the Frequency Shortcut Potential Map (FSPM) is the one this model gives over all training images of each class. Example 1 is the image of that figure. The 224 × 224 model input <i>I</i> is filtered as ℱ<sup>−1</sup>(ℱ(<i>I</i>) ⊙ (1 − <i>s</i>·<i>B</i>)), where <i>B</i> holds the frequencies at which the FSPM of the object's class is high (a small disc of the lowest frequencies is always kept). <i>B</i> is outlined on the spectrum and, as a cue, dimmed there by 1 − <i>s</i>; <i>s</i> = 1 removes it entirely, as the filtered image of Fig. 1 does. Activation inside the object: the share of the CAM <b>M</b>, summed over the image, that lies inside the object's ground-truth mask, boundary pixels left out.
+<!-- shortcut-caption:end --></p>
+      <noscript><p>The interactive examples need JavaScript.</p></noscript>
+    </section>
+
+    <section class="kit-section kit-container" id="method">
+      <h2>Method</h2>
+      <p>The classifier is a ViT with a class token for each class. As in MCTformer, its patch tokens give the CAM <b>M</b>, and its attention maps refine <b>M</b> into <b>M</b><sub>ref</sub>, the map the seeds are taken from. PCSS adds two modules that work in the frequency domain (Fig. 2). Each one changes the image or its features in a way that should not change the classes, and trains the model to classify the changed version correctly and to give the same CAMs for it.</p>
+      <figure class="kit-figure">
+        <a href="media/fig2_framework.png" title="Open the full-size figure"><img src="media/fig2_framework.png" width="1600" height="839" alt="Fig. 2 of the paper. Top: Magnitude-mixing-based Phase Concentration takes the DFT of the ViT features of the image I and of another image İ at layer ℓ, mixes their magnitudes, keeps the phase of I and compares the refined CAMs of both branches. Bottom: Frequency Shortcut Suppression reduces the frequencies that the Frequency Shortcut Potential Map marks for each class of I before the ViT, and compares M with the CAM M̂ of the filtered image. Left: the map is built by Frequency Influence Measurement." loading="lazy"></a>
+        <figcaption>Fig. 2 of the paper: the framework. MPC (top) mixes the magnitude of the features of the anchor image <i>I</i> at an intermediate ViT layer with that of another image <i>İ</i> and keeps the phase of <i>I</i>; FSS (bottom) reduces the frequency components that the FSPM marks for the classes of <i>I</i> before the image enters the ViT. Each branch is trained to classify correctly and to give CAMs consistent with those of <i>I</i>.</figcaption>
+      </figure>
+      <p><strong>Magnitude-mixing-based Phase Concentration (MPC).</strong> The phase spectrum carries the shape and high-level semantic information of an image, the magnitude mostly low-level statistics such as texture. MPC pairs the anchor image <i>I</i> with an arbitrary image <i>İ</i>, takes the DFT of their patch features at an intermediate ViT layer, and gives the features of <i>I</i> a mix of both magnitudes while keeping their phase (Eq. 4). The remaining layers must still classify the mixed features correctly (<i>L</i><sub>mpc-cls</sub>) and give the same refined CAM <b>M</b><sub>ref</sub> as from the unchanged features (<i>L</i><sub>mpc-cams</sub>). The model thus relies on the phase, and its CAMs follow the object boundaries more precisely; Table 2 compares the layers.</p>
+      <p><strong>Frequency Shortcut Potential Map (FSPM).</strong> Frequency Influence Measurement (FIM, Fig. 3) finds the frequencies a model relies on for each class. For each image of a set of images of class <i>c</i>, one frequency component <i>f</i> at a time is masked out, and the classification loss of <i>c</i> on the masked image is summed over that set (Eq. 7). Normalised per class, these sums form the FSPM (Eq. 8): high where removing a frequency hurts the classification of <i>c</i> most, that is, at the frequencies the model may use as shortcuts. FIM runs again during training, so the map follows the model.</p>
+      <figure class="kit-figure">
+        <a href="media/fig3_fim.png" title="Open the full-size figure"><img src="media/fig3_fim.png" width="1600" height="450" alt="Fig. 3 of the paper: Frequency Influence Measurement. The DFT of an image I of class c is masked at one frequency component at a time by M_f; each masked image passes through the ViT, and its classification loss for c fills the influence map P(c), which is accumulated over the images of class c and normalised into the Frequency Shortcut Potential Map." loading="lazy"></a>
+        <figcaption>Fig. 3 of the paper: Frequency Influence Measurement. Each masked version of an image of class <i>c</i> adds its classification loss for <i>c</i> to <b>P</b>(<i>c</i>) at the masked frequency; accumulated over the images of <i>c</i> and normalised, <b>P</b> gives the FSPM.</figcaption>
+      </figure>
+      <p><strong>Frequency Shortcut Suppression (FSS).</strong> For each class in the image, the frequency components are reduced by the FSPM of that class, and the results are averaged into the filtered image <i>Î</i> (Eq. 9). The model must classify <i>Î</i> correctly (<i>L</i><sub>fss-cls</sub>) and give the same CAM <b>M</b> for <i>Î</i> as for <i>I</i> (<i>L</i><sub>fss-cams</sub>, Eq. 10). Without its shortcut frequencies, the model has to classify from the object itself, and the false positives that the shortcuts caused in <b>M</b> are suppressed.</p>
+      <p>The full model is trained with the sum of the classification loss and the losses of the two modules, <i>L</i><sub>total</sub> = <i>L</i><sub>cls</sub> + <i>L</i><sub>mpc</sub> + <i>L</i><sub>fss</sub> (Eq. 12), where each module loss adds its classification term and its CAM-consistency term with a weight. MPC and FSS act only in training; the CAMs are computed from the image alone.</p>
+    </section>
+
+    <section class="kit-section kit-container" id="measure">
+      <h2>Frequency shortcuts exist: measured in the Baseline</h2>
+<!-- measure-text:start -->
+<p>Measured early in the training of the Baseline, frequency shortcuts are really there. An image that keeps only the frequencies the FSPM of a class marks is often classified as that class even when it shows something else: for bird, 88.47 % of the bird images and 15.78 % of the others; for bottle, 68.46 % of the bottle images and 33.74 % of the others (Table 3 (a)). These frequencies alone send images of other classes to bird and bottle, which is what a frequency shortcut is.</p>
+<p>The measurement follows the frequency-shortcut view of <a href="https://openaccess.thecvf.com/content/ICCV2023/html/Wang_What_do_neural_networks_learn_in_image_classification_A_frequency_ICCV_2023_paper.html">Wang et al. (ICCV 2023)</a>, in which classification networks learn shortcuts in the frequency domain: they classify through specific frequencies rather than through the semantic content. The influence of each frequency component on the classification of each class is first measured with the Frequency Influence Measurement (Eq. 7), which gives the Frequency Shortcut Potential Map (FSPM) of the class. The classifier then sees images that keep only the high-influence frequencies of a class <i>c</i>, and two rates are counted, as the diagram shows for bird. A high TPR means that <i>c</i> possesses these frequencies: the model has found a straightforward way to classify <i>c</i> and is attempting to find a frequency shortcut. A shortcut also gives a high FPR, because the frequencies direct images to <i>c</i> regardless of their actual content (a car with the frequency shortcut of bird is falsely classified as bird). Car, horse and train show a high TPR (car 79.26 %, horse 79.40 %, train 92.51 %) with a low FPR: the Baseline is attempting shortcuts there as well. FSS removes these frequencies during training; the precision of the CAM <b>M</b> that it gains on each class is shown under Results.</p>
+<!-- measure-text:end -->
+<!-- measure-figure:start -->
+<figure class="kit-figure page-measure" id="measure-figure">
+<div class="page-measure-row"><div class="page-measure-step"><img src="media/measure/bird.jpg" width="224" height="224" alt="An image of bird, the 224 × 224 model input" loading="lazy"><span>bird image</span></div><span class="page-measure-arrow" aria-hidden="true">→</span><div class="page-measure-step"><img src="media/measure/fspm_bird.png" width="224" height="224" alt="Frequency Shortcut Potential Map of bird on the spectrum, lowest frequencies removed" loading="lazy"><span>FSPM of bird</span></div><span class="page-measure-arrow" aria-hidden="true">→</span><div class="page-measure-step"><img src="media/measure/bird_kept.png" width="224" height="224" alt="An image of bird with only the frequencies of the FSPM of bird" loading="lazy"><span>filtered image</span></div><span class="page-measure-arrow" aria-hidden="true">→</span><div class="page-measure-step page-measure-clf"><span>Classifier</span></div><span class="page-measure-arrow" aria-hidden="true">→</span><div class="page-measure-out">Classified as bird: a <b>true positive</b>.<span class="page-measure-rate">TPR = bird images classified as bird ÷ all bird images</span></div></div>
+<div class="page-measure-row"><div class="page-measure-step"><img src="media/measure/car.jpg" width="224" height="224" alt="An image of another class, car, the 224 × 224 model input" loading="lazy"><span>car image</span></div><span class="page-measure-arrow" aria-hidden="true">→</span><div class="page-measure-step"><img src="media/measure/fspm_bird.png" width="224" height="224" alt="Frequency Shortcut Potential Map of bird on the spectrum, lowest frequencies removed" loading="lazy"><span>FSPM of bird</span></div><span class="page-measure-arrow" aria-hidden="true">→</span><div class="page-measure-step"><img src="media/measure/car_kept.png" width="224" height="224" alt="An image of another class, car with only the frequencies of the FSPM of bird" loading="lazy"><span>filtered image</span></div><span class="page-measure-arrow" aria-hidden="true">→</span><div class="page-measure-step page-measure-clf"><span>Classifier</span></div><span class="page-measure-arrow" aria-hidden="true">→</span><div class="page-measure-out">Classified as bird: a <b>false positive</b>.<span class="page-measure-rate">FPR = images of other classes classified as bird ÷ all images of other classes</span></div></div>
+<figcaption>How each column of Table 3 (a) is measured, shown for bird with the FSPM of the Baseline early in training (epoch 8, re-trained), the map of the first viewer (brighter frequencies influence the classification of bird more). Every image keeps only these frequencies (its spectrum weighted by the map, the lowest frequencies removed) and goes to the classifier. A frequency shortcut gives a high TPR and a high FPR: the kept frequencies alone send images of other classes to bird.</figcaption>
+</figure>
+<!-- measure-figure:end -->
+<!-- table-shortcut:start -->
+<div class="kit-table-wrap">
+<table class="kit-table page-rates">
+<thead><tr><th></th>
+<th>aero</th>
+<th>bike</th>
+<th>bird</th>
+<th>boat</th>
+<th>bottle</th>
+<th>bus</th>
+<th>car</th>
+<th>cat</th>
+<th>chair</th>
+<th>cow</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row">TPR (%)</th>
+<td>58.96</td>
+<td>36.43</td>
+<td><strong>88.47</strong></td>
+<td>53.36</td>
+<td><strong>68.46</strong></td>
+<td>50.83</td>
+<td><u>79.26</u></td>
+<td>68.35</td>
+<td>55.48</td>
+<td>17.87</td>
+</tr>
+<tr><th scope="row">FPR (%)</th>
+<td>0.23</td>
+<td>0.41</td>
+<td><strong>15.78</strong></td>
+<td>0.05</td>
+<td><strong>33.74</strong></td>
+<td>0.00</td>
+<td>1.42</td>
+<td>0.53</td>
+<td>7.04</td>
+<td>0.41</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="kit-table-wrap">
+<table class="kit-table page-rates">
+<thead><tr><th></th>
+<th>table</th>
+<th>dog</th>
+<th>horse</th>
+<th>mbk</th>
+<th>person</th>
+<th>plant</th>
+<th>sheep</th>
+<th>sofa</th>
+<th>train</th>
+<th>tv</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row">TPR (%)</th>
+<td>4.76</td>
+<td>61.24</td>
+<td><u>79.40</u></td>
+<td>60.26</td>
+<td>75.47</td>
+<td>41.88</td>
+<td>43.61</td>
+<td>45.45</td>
+<td><u>92.51</u></td>
+<td>57.23</td>
+</tr>
+<tr><th scope="row">FPR (%)</th>
+<td>0.00</td>
+<td>1.97</td>
+<td>0.64</td>
+<td>0.16</td>
+<td>5.56</td>
+<td>0.15</td>
+<td>0.38</td>
+<td>0.63</td>
+<td>0.68</td>
+<td>0.13</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="page-caption">Table 3 (a). True/False Positive Rate (TPR/FPR) of classification where the high-frequency components following FSPM are retained in images. Metrics are measured under the early training stage of the Baseline. <strong>Bold</strong> indicates the shortcut occurred, and <u>Underline</u> represents that model is trying to make a shortcut.</p>
+<!-- table-shortcut:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="results">
+      <h2>Results</h2>
+      <!-- results-text:start -->
+<p>On the PASCAL VOC 2012 train set, the CAMs of PCSS (DeiT-S backbone) reach 69.5&nbsp;% mIoU as seeds and 73.2&nbsp;% as pseudo masks after PSA refinement, the best of the multi-stage methods compared in Table 4. Segmentation models trained on the pseudo masks of PCSS reach 73.2&nbsp;% and 73.0&nbsp;% mIoU on VOC val and test with a WRN38 backbone, and 45.7&nbsp;% on MS COCO 2014 val with RN101, the best results in Table 5.</p>
+<p>Table 1 separates the two modules. The Baseline, trained with <i>L</i><sub>cls</sub> only, reaches 63.2&nbsp;% seed mIoU with its refined CAM <b>M</b><sub>ref</sub>; with FSS only it reaches 65.4&nbsp;%, with MPC only 67.2&nbsp;%, and with both 69.5&nbsp;%. FSS acts on false positives: at a similar recall (79.6&nbsp;% and 79.8&nbsp;%), it raises the precision of the CAM <b>M</b> from 53.2&nbsp;% to 71.3&nbsp;%. MPC works best at ViT layer 8; at the other layers tested it gives 66.4&nbsp;% to 68.6&nbsp;% (Table 2).</p>
+<p>Per class (Table 3), the largest precision gain of the CAM <b>M</b> is for bird, a class where a frequency shortcut occurred early in the Baseline's training: from 17.3&nbsp;% to 59.2&nbsp;%. Precision also rises for car, horse and train, the classes where the Baseline was trying to make a shortcut.</p>
+<!-- results-text:end -->
+      <!-- table-seed:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th>Method</th><th class="kit-left">Backbone</th><th>Seed</th><th class="kit-left">Post</th><th>Mask</th></tr>
+</thead>
+<tbody>
+<tr class="kit-group"><th colspan="5">CNN-based</th></tr>
+<tr><td>AdvCAM <span class="page-venue">(CVPR’21)</span></td><td class="kit-left">RN50</td><td>55.6</td><td class="kit-left">IRN</td><td>69.9</td></tr>
+<tr><td>OC-CSE <span class="page-venue">(ICCV’21)</span></td><td class="kit-left">WRN38</td><td>56.0</td><td class="kit-left">PSA</td><td>66.9</td></tr>
+<tr><td>ECS <span class="page-venue">(ICCV’21)</span></td><td class="kit-left">WRN38</td><td>56.6</td><td class="kit-left">PSA</td><td>67.8</td></tr>
+<tr><td>CPN <span class="page-venue">(ICCV’21)</span></td><td class="kit-left">WRN38</td><td>57.4</td><td class="kit-left">PSA</td><td>67.8</td></tr>
+<tr><td>AMR <span class="page-venue">(AAAI’22)</span></td><td class="kit-left">RN50</td><td>56.8</td><td class="kit-left">PSA</td><td>69.7</td></tr>
+<tr><td>ReCAM <span class="page-venue">(CVPR’22)</span></td><td class="kit-left">RN50</td><td>54.8</td><td class="kit-left">IRN</td><td>70.5</td></tr>
+<tr><td>SIPE <span class="page-venue">(CVPR’22)</span></td><td class="kit-left">RN50</td><td>58.6</td><td class="kit-left">IRN</td><td>-</td></tr>
+<tr><td>PPC <span class="page-venue">(CVPR’22)</span></td><td class="kit-left">WRN38</td><td>61.5</td><td class="kit-left">IRN</td><td>70.1</td></tr>
+<tr><td>AEFT <span class="page-venue">(ECCV’22)</span></td><td class="kit-left">WRN38</td><td>56.0</td><td class="kit-left">PSA</td><td>71.0</td></tr>
+<tr><td>ACR <span class="page-venue">(CVPR’23)</span></td><td class="kit-left">WRN38</td><td>60.3</td><td class="kit-left">IRN</td><td>72.3</td></tr>
+<tr class="kit-group"><th colspan="5">ViT-based</th></tr>
+<tr><td>MCT <span class="page-venue">(CVPR’22)</span></td><td class="kit-left">DeiT-S</td><td>61.7</td><td class="kit-left">PSA</td><td>69.1</td></tr>
+<tr><td>USAGE <span class="page-venue">(ICCV’23)</span></td><td class="kit-left">DeiT-S</td><td>67.7</td><td class="kit-left">PSA</td><td>72.8</td></tr>
+<tr class="kit-ours"><td>Ours</td><td class="kit-left">DeiT-S</td><td><strong>69.5</strong></td><td class="kit-left">PSA</td><td><strong>73.2</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p class="page-caption">Table 4. Comparison between ours and multi-stage WSSS methods. mIoU(%) is evaluated on PASCAL VOC 2012 <i>train</i> set in both CAMs (seed) and Pseudo-GT (Mask). The backbone and applied post-processing methods (PSA, IRN) are listed for a fair comparison. <strong>Bold</strong> numbers represent the best performance.</p>
+<!-- table-seed:end -->
+      <!-- table-seg:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th>Method</th><th class="kit-left">Backbone</th><th>VOC val</th><th>VOC test</th><th>COCO val</th></tr>
+</thead>
+<tbody>
+<tr class="kit-group"><th colspan="5">CNN-based</th></tr>
+<tr><td>AdvCAM <span class="page-venue">(CVPR’21)</span></td><td class="kit-left">RN101</td><td>68.1</td><td>68.0</td><td>-</td></tr>
+<tr><td>OC-CSE <span class="page-venue">(ICCV’21)</span></td><td class="kit-left">WRN38</td><td>68.4</td><td>68.2</td><td>36.4</td></tr>
+<tr><td>ECS <span class="page-venue">(ICCV’21)</span></td><td class="kit-left">WRN38</td><td>66.6</td><td>67.6</td><td>-</td></tr>
+<tr><td>CPN <span class="page-venue">(ICCV’21)</span></td><td class="kit-left">WRN38</td><td>67.8</td><td>68.5</td><td>-</td></tr>
+<tr><td>AMR <span class="page-venue">(AAAI’22)</span></td><td class="kit-left">RN101</td><td>68.8</td><td>69.1</td><td>-</td></tr>
+<tr><td>ReCAM <span class="page-venue">(CVPR’22)</span></td><td class="kit-left">RN101</td><td>68.5</td><td>68.4</td><td>42.9</td></tr>
+<tr><td>SIPE <span class="page-venue">(CVPR’22)</span></td><td class="kit-left">RN101</td><td>68.8</td><td>69.7</td><td>-</td></tr>
+<tr><td>SIPE <span class="page-venue">(CVPR’22)</span></td><td class="kit-left">WRN38</td><td>-</td><td>-</td><td>43.6</td></tr>
+<tr><td>AEFT <span class="page-venue">(ECCV’22)</span></td><td class="kit-left">WRN38</td><td>70.9</td><td>71.7</td><td>44.8</td></tr>
+<tr><td>ACR <span class="page-venue">(CVPR’23)</span></td><td class="kit-left">WRN38</td><td>71.9</td><td>71.9</td><td>45.3</td></tr>
+<tr class="kit-group"><th colspan="5">ViT-based</th></tr>
+<tr><td>MCT <span class="page-venue">(CVPR’22)</span></td><td class="kit-left">WRN38</td><td>71.9</td><td>71.6</td><td>42.0</td></tr>
+<tr><td>USAGE <span class="page-venue">(ICCV’23)</span></td><td class="kit-left">WRN38</td><td>71.9</td><td>72.8</td><td>42.7</td></tr>
+<tr><td>USAGE <span class="page-venue">(ICCV’23)</span></td><td class="kit-left">RN101</td><td>-</td><td>-</td><td>44.3</td></tr>
+<tr class="kit-ours"><td>Ours</td><td class="kit-left">WRN38</td><td><strong>73.2</strong></td><td><strong>73.0</strong></td><td><strong>-</strong></td></tr>
+<tr class="kit-ours"><td>Ours</td><td class="kit-left">RN101</td><td><strong>-</strong></td><td><strong>-</strong></td><td><strong>45.7</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p class="page-caption">Table 5. Comparison of semantic segmentation performance with multi-stage WSSS methods. Performance (mIoU) is evaluated in PASCAL VOC 2012 and MS COCO 2014 datasets. CNN-based methods are represented above the horizontal line, and ViT-based methods are depicted below the line. <strong>Bold</strong> represents the best performance.</p>
+<!-- table-seg:end -->
+      <!-- table-ablation:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th rowspan="2"></th><th rowspan="2"><i>L</i><sub>cls</sub></th><th rowspan="2"><i>L</i><sub>fss</sub></th><th rowspan="2"><i>L</i><sub>mpc</sub></th><th colspan="3" class="page-center">(x) <b>M</b></th><th colspan="3" class="page-center">(y) <b>M</b><sub>ref</sub></th></tr>
+<tr><th>P(%)</th><th>R(%)</th><th>mIoU(%)</th><th>P(%)</th><th>R(%)</th><th>mIoU(%)</th></tr>
+</thead>
+<tbody>
+<tr><td>Baseline</td><td>✓</td><td></td><td></td><td>53.2</td><td>79.6</td><td>45.3</td><td>74.5</td><td>80.9</td><td>63.2</td></tr>
+<tr><td>(a)</td><td>✓</td><td>✓</td><td></td><td>71.3</td><td>79.8</td><td>59.4</td><td>76.5</td><td>82.1</td><td>65.4</td></tr>
+<tr><td>(b)</td><td>✓</td><td></td><td>✓</td><td>67.1</td><td>80.6</td><td>55.9</td><td>78.8</td><td>82.2</td><td>67.2</td></tr>
+<tr><td>(c)</td><td>✓</td><td>✓</td><td>✓</td><td>76.2</td><td>80.7</td><td>63.9</td><td>79.5</td><td>84.8</td><td><strong>69.5</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p class="page-caption">Table 1. Ablation study of components on the PASCAL VOC 2012 <i>train</i> set. P: Precision, R: Recall. Values from <b>M</b> are measured under similar R for a fair comparison of P. The best result is represented in <strong>Bold</strong>.</p>
+<!-- table-ablation:end -->
+      <!-- table-layer:start -->
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th></th><th colspan="2" class="page-center">early layer</th><th colspan="2" class="page-center">middle layer</th><th colspan="2" class="page-center">late layer</th></tr>
+<tr><th><i>ℓ</i></th><th>3</th><th>4</th><th>7</th><th>8</th><th>10</th><th>11</th></tr>
+</thead>
+<tbody>
+<tr><td>mIoU(%)</td><td>68.0</td><td>68.1</td><td>68.6</td><td><strong>69.5</strong></td><td>67.8</td><td>66.4</td></tr>
+</tbody>
+</table>
+</div>
+<p class="page-caption">Table 2. Ablation study of ViT layer index that MPC performed. Peak performance is observed at layer 8, which is represented in <strong>Bold</strong>.</p>
+<!-- table-layer:end -->
+      <!-- chart-precision:start -->
+<figure class="kit-figure" id="precision-chart">
+<svg xmlns="http://www.w3.org/2000/svg" class="page-chart" viewBox="0 0 360 454" width="360" height="454" role="img" aria-labelledby="prec-title" aria-describedby="prec-desc" style="display:block;width:100%;max-width:450px;height:auto;margin:0 auto">
+<title id="prec-title">Precision of the CAM M per class: Baseline and FSS only (Table 3 (b))</title>
+<desc id="prec-desc">For each class, an open circle at the precision of the Baseline and a filled circle at the precision with FSS only, joined by a line; the change is written on the right. The values are listed in the table under the chart.</desc>
+<style>.prec-row:hover .prec-hit{fill:#f5f5f5}.prec-delta,.prec-tick,.prec-value{font-variant-numeric:tabular-nums}</style>
+<circle cx="63" cy="11" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<text x="72" y="15" font-size="11.5" fill="#4d4d4d">Baseline</text>
+<circle cx="138" cy="11" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="147" y="15" font-size="11.5" fill="#4d4d4d">FSS only</text>
+<line x1="58.0" x2="58.0" y1="40" y2="448" stroke="#e3e3e3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+<text x="58.0" y="34" class="prec-tick" font-size="10.5" fill="#6e6e6e" text-anchor="middle">0</text>
+<line x1="106.4" x2="106.4" y1="40" y2="448" stroke="#e3e3e3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+<text x="106.4" y="34" class="prec-tick" font-size="10.5" fill="#6e6e6e" text-anchor="middle">20</text>
+<line x1="154.8" x2="154.8" y1="40" y2="448" stroke="#e3e3e3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+<text x="154.8" y="34" class="prec-tick" font-size="10.5" fill="#6e6e6e" text-anchor="middle">40</text>
+<line x1="203.2" x2="203.2" y1="40" y2="448" stroke="#e3e3e3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+<text x="203.2" y="34" class="prec-tick" font-size="10.5" fill="#6e6e6e" text-anchor="middle">60</text>
+<line x1="251.6" x2="251.6" y1="40" y2="448" stroke="#e3e3e3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+<text x="251.6" y="34" class="prec-tick" font-size="10.5" fill="#6e6e6e" text-anchor="middle">80</text>
+<line x1="300.0" x2="300.0" y1="40" y2="448" stroke="#e3e3e3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+<text x="300.0" y="34" class="prec-tick" font-size="10.5" fill="#6e6e6e" text-anchor="middle">100 %</text>
+<text x="358" y="34" font-size="10.5" fill="#6e6e6e" text-anchor="end">change</text>
+<line x1="0" x2="360" y1="425" y2="425" stroke="#c4c4c4" stroke-width="1" vector-effect="non-scaling-stroke"/>
+<g class="prec-row" data-class="bird">
+<title>bird: Baseline 17.3 %, FSS only 59.2 % (+41.9)</title>
+<rect class="prec-hit" x="0" y="42" width="360" height="18" fill="transparent"/>
+<text x="48" y="55.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">bird</text>
+<line x1="99.9" x2="201.3" y1="51.0" y2="51.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="99.9" cy="51.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="201.3" cy="51.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="91.9" y="54.5" class="prec-value" font-size="10.5" fill="#4d4d4d" text-anchor="end">17.3</text>
+<text x="210.3" y="54.5" class="prec-value" font-size="10.5" fill="#4d4d4d">59.2</text>
+<text x="358" y="55.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+41.9</text>
+</g>
+<g class="prec-row" data-class="sheep">
+<title>sheep: Baseline 56.4 %, FSS only 92.5 % (+36.1)</title>
+<rect class="prec-hit" x="0" y="60" width="360" height="18" fill="transparent"/>
+<text x="48" y="73.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">sheep</text>
+<line x1="194.5" x2="281.9" y1="69.0" y2="69.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="194.5" cy="69.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="281.9" cy="69.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="73.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+36.1</text>
+</g>
+<g class="prec-row" data-class="cow">
+<title>cow: Baseline 59.7 %, FSS only 90.7 % (+31.0)</title>
+<rect class="prec-hit" x="0" y="78" width="360" height="18" fill="transparent"/>
+<text x="48" y="91.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">cow</text>
+<line x1="202.5" x2="277.5" y1="87.0" y2="87.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="202.5" cy="87.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="277.5" cy="87.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="91.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+31.0</text>
+</g>
+<g class="prec-row" data-class="horse">
+<title>horse: Baseline 50.4 %, FSS only 79.7 % (+29.3)</title>
+<rect class="prec-hit" x="0" y="96" width="360" height="18" fill="transparent"/>
+<text x="48" y="109.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">horse</text>
+<line x1="180.0" x2="250.9" y1="105.0" y2="105.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="180.0" cy="105.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="250.9" cy="105.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="109.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+29.3</text>
+</g>
+<g class="prec-row" data-class="plant">
+<title>plant: Baseline 39.9 %, FSS only 64.7 % (+24.8)</title>
+<rect class="prec-hit" x="0" y="114" width="360" height="18" fill="transparent"/>
+<text x="48" y="127.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">plant</text>
+<line x1="154.6" x2="214.6" y1="123.0" y2="123.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="154.6" cy="123.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="214.6" cy="123.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="127.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+24.8</text>
+</g>
+<g class="prec-row" data-class="person">
+<title>person: Baseline 58.0 %, FSS only 82.7 % (+24.7)</title>
+<rect class="prec-hit" x="0" y="132" width="360" height="18" fill="transparent"/>
+<text x="48" y="145.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">person</text>
+<line x1="198.4" x2="258.1" y1="141.0" y2="141.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="198.4" cy="141.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="258.1" cy="141.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="145.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+24.7</text>
+</g>
+<g class="prec-row" data-class="dog">
+<title>dog: Baseline 66.0 %, FSS only 87.5 % (+21.5)</title>
+<rect class="prec-hit" x="0" y="150" width="360" height="18" fill="transparent"/>
+<text x="48" y="163.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">dog</text>
+<line x1="217.7" x2="269.8" y1="159.0" y2="159.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="217.7" cy="159.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="269.8" cy="159.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="163.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+21.5</text>
+</g>
+<g class="prec-row" data-class="table">
+<title>table: Baseline 68.6 %, FSS only 89.6 % (+21.0)</title>
+<rect class="prec-hit" x="0" y="168" width="360" height="18" fill="transparent"/>
+<text x="48" y="181.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">table</text>
+<line x1="224.0" x2="274.8" y1="177.0" y2="177.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="224.0" cy="177.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="274.8" cy="177.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="181.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+21.0</text>
+</g>
+<g class="prec-row" data-class="car">
+<title>car: Baseline 42.8 %, FSS only 62.9 % (+20.1)</title>
+<rect class="prec-hit" x="0" y="186" width="360" height="18" fill="transparent"/>
+<text x="48" y="199.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">car</text>
+<line x1="161.6" x2="210.2" y1="195.0" y2="195.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="161.6" cy="195.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="210.2" cy="195.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="199.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+20.1</text>
+</g>
+<g class="prec-row" data-class="tv">
+<title>tv: Baseline 37.0 %, FSS only 56.6 % (+19.6)</title>
+<rect class="prec-hit" x="0" y="204" width="360" height="18" fill="transparent"/>
+<text x="48" y="217.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">tv</text>
+<line x1="147.5" x2="195.0" y1="213.0" y2="213.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="147.5" cy="213.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="195.0" cy="213.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="217.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+19.6</text>
+</g>
+<g class="prec-row" data-class="bike">
+<title>bike: Baseline 24.8 %, FSS only 42.2 % (+17.4)</title>
+<rect class="prec-hit" x="0" y="222" width="360" height="18" fill="transparent"/>
+<text x="48" y="235.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">bike</text>
+<line x1="118.0" x2="160.1" y1="231.0" y2="231.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="118.0" cy="231.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="160.1" cy="231.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="235.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+17.4</text>
+</g>
+<g class="prec-row" data-class="train">
+<title>train: Baseline 39.2 %, FSS only 54.5 % (+15.3)</title>
+<rect class="prec-hit" x="0" y="240" width="360" height="18" fill="transparent"/>
+<text x="48" y="253.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">train</text>
+<line x1="152.9" x2="189.9" y1="249.0" y2="249.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="152.9" cy="249.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="189.9" cy="249.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="253.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+15.3</text>
+</g>
+<g class="prec-row" data-class="boat">
+<title>boat: Baseline 18.9 %, FSS only 33.3 % (+14.4)</title>
+<rect class="prec-hit" x="0" y="258" width="360" height="18" fill="transparent"/>
+<text x="48" y="271.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">boat</text>
+<line x1="103.7" x2="138.6" y1="267.0" y2="267.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="103.7" cy="267.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="138.6" cy="267.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="271.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+14.4</text>
+</g>
+<g class="prec-row" data-class="aero">
+<title>aero: Baseline 39.2 %, FSS only 52.9 % (+13.7)</title>
+<rect class="prec-hit" x="0" y="276" width="360" height="18" fill="transparent"/>
+<text x="48" y="289.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">aero</text>
+<line x1="152.9" x2="186.0" y1="285.0" y2="285.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="152.9" cy="285.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="186.0" cy="285.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="289.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+13.7</text>
+</g>
+<g class="prec-row" data-class="cat">
+<title>cat: Baseline 80.9 %, FSS only 94.1 % (+13.2)</title>
+<rect class="prec-hit" x="0" y="294" width="360" height="18" fill="transparent"/>
+<text x="48" y="307.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">cat</text>
+<line x1="253.8" x2="285.7" y1="303.0" y2="303.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="253.8" cy="303.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="285.7" cy="303.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="307.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+13.2</text>
+</g>
+<g class="prec-row" data-class="bottle">
+<title>bottle: Baseline 58.1 %, FSS only 71.1 % (+13.0)</title>
+<rect class="prec-hit" x="0" y="312" width="360" height="18" fill="transparent"/>
+<text x="48" y="325.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">bottle</text>
+<line x1="198.6" x2="230.1" y1="321.0" y2="321.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="198.6" cy="321.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="230.1" cy="321.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="325.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+13.0</text>
+</g>
+<g class="prec-row" data-class="bus">
+<title>bus: Baseline 76.5 %, FSS only 87.5 % (+11.0)</title>
+<rect class="prec-hit" x="0" y="330" width="360" height="18" fill="transparent"/>
+<text x="48" y="343.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">bus</text>
+<line x1="243.1" x2="269.8" y1="339.0" y2="339.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="243.1" cy="339.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="269.8" cy="339.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="343.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+11.0</text>
+</g>
+<g class="prec-row" data-class="mbk">
+<title>mbk: Baseline 68.6 %, FSS only 78.5 % (+9.9)</title>
+<rect class="prec-hit" x="0" y="348" width="360" height="18" fill="transparent"/>
+<text x="48" y="361.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">mbk</text>
+<line x1="224.0" x2="248.0" y1="357.0" y2="357.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="224.0" cy="357.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="248.0" cy="357.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="361.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+9.9</text>
+</g>
+<g class="prec-row" data-class="sofa">
+<title>sofa: Baseline 79.0 %, FSS only 81.2 % (+2.2)</title>
+<rect class="prec-hit" x="0" y="366" width="360" height="18" fill="transparent"/>
+<text x="48" y="379.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">sofa</text>
+<line x1="249.2" x2="254.5" y1="375.0" y2="375.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="249.2" cy="375.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="254.5" cy="375.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="379.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+2.2</text>
+</g>
+<g class="prec-row" data-class="bkg">
+<title>bkg: Baseline 91.9 %, FSS only 92.5 % (+0.6)</title>
+<rect class="prec-hit" x="0" y="384" width="360" height="18" fill="transparent"/>
+<text x="48" y="397.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">bkg</text>
+<line x1="280.4" x2="281.9" y1="393.0" y2="393.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="280.4" cy="393.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="281.9" cy="393.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="397.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+0.6</text>
+</g>
+<g class="prec-row" data-class="chair">
+<title>chair: Baseline 44.9 %, FSS only 43.2 % (−1.7)</title>
+<rect class="prec-hit" x="0" y="402" width="360" height="18" fill="transparent"/>
+<text x="48" y="415.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">chair</text>
+<line x1="166.7" x2="162.5" y1="411.0" y2="411.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="166.7" cy="411.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="162.5" cy="411.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="358" y="415.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">−1.7</text>
+</g>
+<g class="prec-row" data-class="total">
+<title>total: Baseline 53.2 %, FSS only 71.3 % (+18.1)</title>
+<rect class="prec-hit" x="0" y="430" width="360" height="18" fill="transparent"/>
+<text x="48" y="443.0" class="prec-label" font-size="12" fill="#1a1a1a" text-anchor="end">total</text>
+<line x1="186.7" x2="230.5" y1="439.0" y2="439.0" stroke="#b7d3f6" stroke-width="2"/>
+<circle class="prec-base" cx="186.7" cy="439.0" r="4" fill="#ffffff" stroke="#6da7ec" stroke-width="2"/>
+<circle class="prec-fss" cx="230.5" cy="439.0" r="5.5" fill="#1c5cab" stroke="#ffffff" stroke-width="2"/>
+<text x="178.7" y="442.5" class="prec-value" font-size="10.5" fill="#4d4d4d" text-anchor="end">53.2</text>
+<text x="239.5" y="442.5" class="prec-value" font-size="10.5" fill="#4d4d4d">71.3</text>
+<text x="358" y="443.0" class="prec-delta" font-size="11.5" fill="#4d4d4d" text-anchor="end">+18.1</text>
+</g>
+</svg>
+<figcaption>Precision of the CAM <b>M</b> per class at a similar recall, for the Baseline (open circles) and FSS only (filled), from Table 3 (b) of the paper; classes are sorted by the change, given on the right in points.</figcaption>
+</figure>
+<details>
+<summary>Values of the chart (Table 3 (b))</summary>
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead><tr><th>Class</th><th>Baseline P(%)</th><th>FSS only P(%)</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>bkg</td><td>91.9</td><td>92.5</td><td>+0.6</td></tr>
+<tr><td>aero</td><td>39.2</td><td>52.9</td><td>+13.7</td></tr>
+<tr><td>bike</td><td>24.8</td><td>42.2</td><td>+17.4</td></tr>
+<tr><td>bird</td><td>17.3</td><td>59.2</td><td>+41.9</td></tr>
+<tr><td>boat</td><td>18.9</td><td>33.3</td><td>+14.4</td></tr>
+<tr><td>bottle</td><td>58.1</td><td>71.1</td><td>+13.0</td></tr>
+<tr><td>bus</td><td>76.5</td><td>87.5</td><td>+11.0</td></tr>
+<tr><td>car</td><td>42.8</td><td>62.9</td><td>+20.1</td></tr>
+<tr><td>cat</td><td>80.9</td><td>94.1</td><td>+13.2</td></tr>
+<tr><td>chair</td><td>44.9</td><td>43.2</td><td>−1.7</td></tr>
+<tr><td>cow</td><td>59.7</td><td>90.7</td><td>+31.0</td></tr>
+<tr><td>table</td><td>68.6</td><td>89.6</td><td>+21.0</td></tr>
+<tr><td>dog</td><td>66.0</td><td>87.5</td><td>+21.5</td></tr>
+<tr><td>horse</td><td>50.4</td><td>79.7</td><td>+29.3</td></tr>
+<tr><td>mbk</td><td>68.6</td><td>78.5</td><td>+9.9</td></tr>
+<tr><td>person</td><td>58.0</td><td>82.7</td><td>+24.7</td></tr>
+<tr><td>plant</td><td>39.9</td><td>64.7</td><td>+24.8</td></tr>
+<tr><td>sheep</td><td>56.4</td><td>92.5</td><td>+36.1</td></tr>
+<tr><td>sofa</td><td>79.0</td><td>81.2</td><td>+2.2</td></tr>
+<tr><td>train</td><td>39.2</td><td>54.5</td><td>+15.3</td></tr>
+<tr><td>tv</td><td>37.0</td><td>56.6</td><td>+19.6</td></tr>
+<tr><td>total</td><td>53.2</td><td>71.3</td><td>+18.1</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<!-- chart-precision:end -->
+      <figure class="kit-figure">
+        <a href="media/fig4_ablation.png" title="Open the full-size figure"><img src="media/fig4_ablation.png" width="1600" height="411" alt="Fig. 4 of the paper: a car image, its ground truth, and the refined CAMs of the Baseline, FSS only, MPC only and FSS + MPC; yellow boxes mark a false activation on the background that is gone with FSS, red boxes the bottom of the car, which the CAMs with MPC cover more fully." loading="lazy"></a>
+        <figcaption>Fig. 4 of the paper: refined CAMs <b>M</b><sub>ref</sub> of (c) the Baseline, (d) FSS only, (e) MPC only and (f) FSS + MPC, with (a) the image and (b) the ground truth; the yellow and red boxes mark the effects of FSS and MPC.</figcaption>
+      </figure>
+      <p class="page-more">More in the <a href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729.pdf">paper</a>: segmentation results on VOC and COCO (Fig. 5); in the <a href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04729-supp.pdf">supplementary material</a>: the FSPM of every class (Fig. A1), the FSPM update period (Table A1), other ways to change the magnitude (Table A2), and CAMs and segmentations on COCO (Figs. A5 and A6).</p>
+    </section>
+
+    <section class="kit-section kit-container" id="comparison">
+      <h2>Qualitative comparison</h2>
+      <p>This viewer compares the CAM <b>M</b> and the final seed of the Baseline (<i>L</i><sub>cls</sub> only), FSS only (Table 1 (a)) and PCSS on PASCAL VOC 2012 train images, each computed with the released code from its checkpoint. Either side of the divider shows one of them, the image or its ground truth.</p>
+      <div id="compare" class="page-viewer"></div>
+      <p class="page-caption"><!-- compare-caption:start -->
+Seed: the refined CAM <b>M</b><sub>ref</sub> of each model cut at that model's own best threshold, the map whose mIoU over the VOC 2012 train set is the seed mIoU: Baseline 63.2&nbsp;%, FSS only 65.4&nbsp;% and PCSS 69.5&nbsp;% (Table 1). CAM <b>M</b> is drawn in jet from 0 to 1 at half opacity over the image; ground truth and seeds in the PASCAL VOC colours, with the unannotated boundary of the ground truth in beige. MPC only appears in Fig. 4.
+<!-- compare-caption:end --></p>
+      <noscript><p>The interactive examples need JavaScript.</p></noscript>
+    </section>
+
+    <section class="kit-section kit-container" id="bibtex">
+      <h2>BibTeX</h2>
+      <div class="kit-bibtex">
+        <button class="kit-btn" data-copy="bibtex-text">Copy</button>
+        <!-- bibtex:start -->
+<pre id="bibtex-text">@inproceedings{kwon2024phase,
+  title={Phase Concentration and Shortcut Suppression for Weakly Supervised Semantic Segmentation},
+  author={Kwon, Hoyong and Jeong, Jaeseok and Yoon, Sung-Hoon and Yoon, Kuk-Jin},
+  booktitle={European Conference on Computer Vision},
+  pages={293--312},
+  year={2024},
+  organization={Springer}
+}</pre>
+<!-- bibtex:end -->
+      </div>
+    </section>
+
+    <section class="kit-section kit-container" id="acknowledgements">
+      <h2>Acknowledgements</h2>
+      <!-- acknowledgements:start -->
+<p>This work was supported by the Technology Innovation Program (1415187329,20024355, Development of autonomous driving connectivity technology based on sensor-infrastructure cooperation) funded By the Ministry of Trade, Industry &amp; Energy(MOTIE, Korea) and the National Research Foundation of Korea(NRF) grant funded by the Korea government(MSIT) (NRF2022R1A2B5B03002636).</p>
+<!-- acknowledgements:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="credits">
+      <h2>Data credits</h2>
+      <p>The images and segmentation labels of the hero video and of both interactive figures come from PASCAL VOC 2012; they are only resized and encoded, and the maps drawn over them are computed from them (<a href="licenses/README.md">terms</a>).</p>
+      <ul class="page-credits">
+        <li><strong>PASCAL VOC 2012.</strong> Everingham et al., The PASCAL Visual Object Classes (VOC) Challenge, IJCV 2010. Images from Flickr, used under the Flickr terms of use.</li>
+        <li><strong>Segmentation labels.</strong> SegmentationClassAug, built on the VOC 2012 annotations with the augmented set of Hariharan et al., Semantic Contours from Inverse Detectors, ICCV 2011.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="kit-footer kit-container">
+    <p>PCSS, ECCV 2024</p>
+  </footer>
+
+  <script type="module">
+    import { initPage, PHONE } from "./kit/page.js";
+    import { mountShortcut } from "./js/shortcut.js";
+    import { mountCompare } from "./js/compare.js";
+    const hero = document.querySelector("video[data-hero]");
+    const posters = { desktop: hero.getAttribute("poster"), phone: hero.dataset.phonePoster };
+    initPage();
+    // the hero's <source media> is chosen only when it loads: follow the phone breakpoint when the window changes
+    const phone = window.matchMedia(PHONE);
+    phone.addEventListener("change", () => {
+      const playing = !hero.paused;
+      hero.poster = phone.matches ? posters.phone : posters.desktop;
+      hero.load();
+      if (playing) hero.play().catch(() => (hero.controls = true));
+      else hero.pause(); // load() re-arms autoplay: keep a video the visitor (or the off-screen observer) paused
+    });
+    const viewers = { "shortcut-viewer": mountShortcut, compare: mountCompare };
+    const broken = (id) => (document.getElementById(id).textContent = "The interactive examples could not be loaded.");
+    fetch("data/examples.json")
+      .then((r) => {
+        if (!r.ok) throw new Error(`data/examples.json: HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((data) => {
+        // each viewer mounts on its own: an exception in one leaves the other working
+        for (const [id, mount] of Object.entries(viewers)) {
+          try {
+            mount(document.getElementById(id), data);
+          } catch (err) {
+            console.error(`${id}:`, err);
+            broken(id);
+          }
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        for (const id of Object.keys(viewers)) broken(id);
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class Tokens Infusion for Weakly Supervised Semantic Segmentation</title>
+  <meta name="description" content="CTI infuses class tokens between differently augmented views of the same image (I-CTI) and between images that share a class (C-CTI), so that each class token of the ViT becomes class-specific and distinct, and adds a background token that reduces false-positive activation of CAMs.">
+  <meta property="og:title" content="Class Tokens Infusion for Weakly Supervised Semantic Segmentation">
+  <meta property="og:description" content="CTI infuses class tokens between differently augmented views of the same image (I-CTI) and between images that share a class (C-CTI), so that each class token of the ViT becomes class-specific and distinct, and adds a background token that reduces false-positive activation of CAMs.">
+  <meta property="og:image" content="https://kwonhoyong3.github.io/CTI/media/thumbnail.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+  <header class="kit-header kit-container">
+    <h1 class="kit-title">Class Tokens Infusion<span class="kit-subtitle">for Weakly Supervised Semantic Segmentation</span></h1>
+    <p class="kit-venue">CVPR 2024</p>
+    <p class="kit-authors">
+      <a href="https://mip-dgist.github.io/">Sung-Hoon Yoon</a>,
+      <a href="https://kwonhoyong3.github.io/">Hoyong Kwon</a>,
+      <a href="https://vi.kaist.ac.kr/pages/people/">Hyeonseong Kim</a>,
+      <a href="https://vi.kaist.ac.kr/">Kuk-Jin Yoon</a>
+    </p>
+    <p class="page-affil">KAIST</p>
+    <ul class="kit-links">
+      <li><a class="kit-btn" href="https://openaccess.thecvf.com/content/CVPR2024/papers/Yoon_Class_Tokens_Infusion_for_Weakly_Supervised_Semantic_Segmentation_CVPR_2024_paper.pdf">Paper</a></li>
+      <li><a class="kit-btn" href="https://openaccess.thecvf.com/content/CVPR2024/supplemental/Yoon_Class_Tokens_Infusion_CVPR_2024_supplemental.pdf">Supplementary</a></li>
+      <li><a class="kit-btn" href="https://github.com/yoon307/CTI">Code</a></li>
+      <li><a class="kit-btn" href="https://drive.google.com/drive/folders/1cX6qk0n9mnf6avE81Dx7JPBJp00E5t_c">Models</a></li>
+      <li><a class="kit-btn" href="#bibtex">BibTeX</a></li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="kit-container kit-container--wide">
+      <figure class="kit-figure">
+        <video class="page-hero" data-hero data-autoplay autoplay muted loop playsinline controls preload="auto" poster="media/hero/hero.jpg" data-desktop-poster="media/hero/hero.jpg" data-phone-poster="media/hero/hero-phone.jpg" aria-label="A schematic of class token infusion during training, then the class tokens of the baseline and of CTI layer by layer, then the CAM of the dining-table token of both models">
+          <source media="(max-width: 600px)" src="media/hero/hero-phone.mp4" type="video/mp4">
+          <source src="media/hero/hero.mp4" type="video/mp4">
+        </video>
+        <figcaption>The idea as a schematic of training (I-CTI and C-CTI on the images of Fig. 1), then the class tokens of the two models layer by layer (t-SNE of every class token of the train_aug images, as in Fig. 4) and the CAM of the dining-table token on a VOC image (selected example). Baseline: MCTformer-V2 (Xu et al., CVPR 2022).</figcaption>
+      </figure>
+    </div>
+
+    <section class="kit-section kit-container" id="tldr">
+      <p class="page-tldr"><strong>TL;DR</strong> CTI infuses class tokens between differently augmented views of the same image (I-CTI) and between images that share a class (C-CTI), so that each class token of the ViT becomes class-specific and distinct, and adds a background token that reduces false-positive activation of CAMs.</p>
+    </section>
+
+    <section class="kit-section kit-container" id="abstract">
+      <h2>Abstract</h2>
+      <!-- abstract:start -->
+<p>Weakly Supervised Semantic Segmentation (WSSS) relies on Class Activation Maps (CAMs) to extract spatial information from image-level labels. With the success of Vision Transformer (ViT), the migration of ViT is actively conducted in WSSS. This work proposes a novel WSSS framework with Class Token Infusion (CTI). By infusing the class tokens from images, we guide class tokens to possess class-specific distinct characteristics and global-local consistency. For this, we devise two kinds of token infusion: 1) Intra-image Class Token Infusion (I-CTI) and 2) Cross-image Class Token Infusion (C-CTI). In I-CTI, we infuse the class tokens from the same but differently augmented images and thus make CAMs consistent among various deformations (i.e. view, color). In C-CTI, by infusing the class tokens from the other images and imposing the resulting CAMs to be similar, it learns class-specific distinct characteristics. Besides the CTI, we bring the background (BG) concept into ViT with the BG token to reduce the false positive activation of CAMs. We demonstrate the effectiveness of our method on PASCAL VOC 2012 and MS COCO 2014 datasets, achieving state-of-the-art results in weakly supervised semantic segmentation. The code is available at <a href="https://github.com/yoon307/CTI">https://github.com/yoon307/CTI</a>.</p>
+<!-- abstract:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="method">
+      <h2>Method</h2>
+      <p>Multi-class-token ViTs give class-specific CAMs, but two problems remain: the feature representation from each class token is highly correlated across the images (Fig. 4), and ViT is prone to over-expand the CAMs, which increases false-positive regions. CTI handles the first with class token infusion and the second with a background token.</p>
+      <figure class="kit-figure page-figure-narrow">
+        <a href="media/fig1_overview.png"><img src="media/fig1_overview.png" alt="Fig. 1 of the paper: class tokens of two views of a sailboat image and of another image with a boat are infused in the intermediate layer (Intra-CTI and Cross-CTI); the resulting CAMs" loading="lazy" width="1021" height="771"></a>
+        <figcaption><!-- fig1-caption:start -->
+Fig. 1 of the paper. An overview of the proposed Class Token Infusion (CTI). We infuse class tokens in the intermediate layer by I-CTI and C-CTI. CTI guides class tokens and CAMs to be consistent in view differences and possess class-specific distinct representations.
+<!-- fig1-caption:end --></figcaption>
+      </figure>
+      <figure class="kit-figure">
+        <a href="media/fig2_framework.png"><img src="media/fig2_framework.png" alt="Fig. 2 of the paper: the framework with the images I, İ and Ï, class and background tokens, transformer blocks before and after the infusion layer, and the losses L_i-cti, L_bcam and L_c-cti" loading="lazy" width="1336" height="727"></a>
+        <figcaption><!-- fig2-caption:start -->
+Fig. 2 of the paper. Visualization of the proposed framework. Our framework initiates with three paired images - two images <i>I</i> and <i>İ</i> originated from the same image with different transformation, and the <i>Ï</i> is sampled from the other images that share at least one same class with <i>I</i>. These images are fed into the ViT block with <i>C</i> class tokens and a single background token. At the intermediate layer of the ViT, we perform Intra-image Class Token Infusion (I-CTI) and Cross-image Class Token Infusion (C-CTI). In I-CTI, class tokens corresponding to existing classes of <i>İ</i> are infused to class tokens belonging to <i>I</i>. In C-CTI, a single class token from the overlapping classes between <i>I</i> and <i>Ï</i> is infused. The background token and background CAM are colored in black, while classification loss is omitted for simplicity. Note that the networks are weight-shared.
+<!-- fig2-caption:end --></figcaption>
+      </figure>
+      <p><strong>Background token.</strong> Besides the <i>C</i> foreground class tokens, one more class token represents the background. It is trained to produce a background CAM that is the complement of the foreground CAMs (<i>ℒ</i><sub>bcam</sub>), which reduces the false-positive activation of CAMs.</p>
+      <p><strong>Intra-image Class Token Infusion (I-CTI).</strong> Two differently augmented views of the same image, <i>I</i> and <i>İ</i>, go through the ViT. At the intermediate layer <i>L</i><sub>1</sub> (= 3) the class tokens of <i>İ</i> are infused (averaged) into those of <i>I</i>, and the CAMs before and after the infusion are made consistent (<i>ℒ</i><sub>i-cti</sub>). This makes CAMs consistent among view and color deformations.</p>
+      <p><strong>Cross-image Class Token Infusion (C-CTI).</strong> For another image <i>Ï</i> that shares at least one class with <i>I</i>, the class token of one shared class is infused, and the resulting CAMs are imposed to be similar (<i>ℒ</i><sub>c-cti</sub>). Each class token thus learns class-specific, distinct characteristics. Only class tokens are infused; the patch tokens of <i>İ</i> and <i>Ï</i> are not used in the deeper layers, and the three branches share their weights.</p>
+    </section>
+
+    <section class="kit-section kit-container" id="explore">
+      <h2>Explore the CAMs</h2>
+      <p>Pick an example and a class token: the two panels show the CAM of that class token for the baseline and for CTI. <em>background</em> shows CTI's background CAM, which the baseline does not have; <em>seed</em> shows the pseudo labels that the CAMs give with each model's background threshold.</p>
+      <div id="explore-viewer" class="page-explore"></div>
+      <noscript><p class="page-noscript">The viewer needs JavaScript. Fig. 3 and Fig. 5 of the paper show the same comparison.</p></noscript>
+      <p class="page-caption">Selected examples from the PASCAL VOC 2012 train set. Both models use the same inference (original resolution with a horizontal flip, class-to-patch attention of all 12 layers); the seed view uses each model's best background threshold. Baseline: MCTformer-V2.</p>
+    </section>
+
+    <section class="kit-section kit-container" id="results">
+      <h2>Results</h2>
+      <p>On PASCAL VOC 2012, CTI gives the best seeds (CAMs) and masks; compared with the second-best result, the gain is +1.8%p for the seeds and +0.9%p for the masks.</p>
+      <!-- table-3:start -->
+<figure class="page-table" id="table-3">
+<figcaption>Table 3. Comparisons between our method and the other WSSS methods. Methods that use the same post-processing methods (PSA or IRN) are listed in the table. The mIoU (%) on the PASCAL VOC 2012 train set is reported for CAMs (Seed) and pseudo-ground-truth (Mask), respectively. The backbone for each method is also listed (Backbone). Bold represents the best results. Results above the table line are CNN-based, while those below are ViT-based.</figcaption>
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th>Methods</th><th>Backbone</th><th>Seed</th><th>Mask</th></tr>
+</thead>
+<tbody>
+<tr class="kit-group"><th colspan="4">CNN-based</th></tr>
+<tr><td>CDA <span class="page-venue">ICCV'21</span></td><td>ResNet38</td><td>58.4</td><td>66.4</td></tr>
+<tr><td>OC-CSE <span class="page-venue">ICCV'21</span></td><td>ResNet38</td><td>56.0</td><td>66.9</td></tr>
+<tr><td>EDAM <span class="page-venue">CVPR'21</span></td><td>ResNet38</td><td>52.8</td><td>68.1</td></tr>
+<tr><td>AMR <span class="page-venue">AAAI'22</span></td><td>ResNet50</td><td>56.8</td><td>69.7</td></tr>
+<tr><td>ReCAM <span class="page-venue">CVPR'22</span></td><td>ResNet50</td><td>54.8</td><td>70.5</td></tr>
+<tr><td>RIB <span class="page-venue">NeurIPS</span></td><td>ResNet50</td><td>56.5</td><td>70.6</td></tr>
+<tr><td>CLIMS <span class="page-venue">CVPR'22</span></td><td>ResNet38</td><td>56.6</td><td>70.5</td></tr>
+<tr><td>PPC <span class="page-venue">CVPR'22</span></td><td>ResNet38</td><td>61.5</td><td>70.1</td></tr>
+<tr><td>AEFT <span class="page-venue">ECCV'22</span></td><td>ResNet38</td><td>56.0</td><td>71.0</td></tr>
+<tr><td>ACR <span class="page-venue">CVPR'23</span></td><td>ResNet38</td><td>60.3</td><td>72.3</td></tr>
+<tr class="kit-group page-rule"><th colspan="4">ViT-based</th></tr>
+<tr><td>MCT <span class="page-venue">CVPR'22</span></td><td>DeiT-S</td><td>61.7</td><td>69.1</td></tr>
+<tr><td>FPR <span class="page-venue">ICCV'23</span></td><td>DeiT-S</td><td>63.8</td><td>-</td></tr>
+<tr><td>ACR+ViT <span class="page-venue">CVPR'23</span></td><td>DeiT-S</td><td>65.5</td><td>70.9</td></tr>
+<tr><td>USAGE <span class="page-venue">ICCV'23</span></td><td>DeiT-S</td><td>67.7</td><td>72.8</td></tr>
+<tr class="kit-ours page-rule"><td>Ours</td><td>DeiT-S</td><td><strong>69.5</strong></td><td><strong>73.7</strong></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+<!-- table-3:end -->
+      <p>The semantic segmentation model trained with these labels outperforms the state of the art on both the val and the test set.</p>
+      <!-- table-4:start -->
+<figure class="page-table" id="table-4">
+<figcaption>Table 4. Semantic segmentation performance comparison in mIoU (%) with the existing WSSS methods. Sup. denotes supervision; I: image-level label, S: Saliency maps, L: pre-trained Language model. For a fair comparison, only the methods using the same post-processing methods (PSA or IRN) are listed in this table. Bold numbers represent the best results.</figcaption>
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th>Methods</th><th>Backbone</th><th>Seg.</th><th>Sup.</th><th>Val</th><th>Test</th></tr>
+</thead>
+<tbody>
+<tr><td>OC-CSE <span class="page-venue">ICCV'21</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>68.4</td><td>68.2</td></tr>
+<tr><td>ReCAM <span class="page-venue">CVPR'22</span></td><td>ResNet101</td><td>V2</td><td>I</td><td>68.5</td><td>68.4</td></tr>
+<tr><td>CPN <span class="page-venue">ICCV'21</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>67.8</td><td>68.5</td></tr>
+<tr><td>RIB <span class="page-venue">NeurIPS'21</span></td><td>ResNet101</td><td>V2</td><td>I</td><td>68.3</td><td>68.6</td></tr>
+<tr><td>CLIMS <span class="page-venue">CVPR'22</span></td><td>ResNet101</td><td>V2</td><td>I+L</td><td>69.3</td><td>68.7</td></tr>
+<tr><td>PMM <span class="page-venue">ICCV'21</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>68.5</td><td>69.0</td></tr>
+<tr><td>EDAM <span class="page-venue">CVPR'21</span></td><td>ResNet101</td><td>V2</td><td>I+S</td><td>70.9</td><td>70.6</td></tr>
+<tr><td>FPR <span class="page-venue">ICCV'23</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>70.0</td><td>70.6</td></tr>
+<tr><td>Spatial-BCE <span class="page-venue">ECCV'22</span></td><td>ResNet101</td><td>V2</td><td>I</td><td>70.0</td><td>71.3</td></tr>
+<tr><td>AEFT <span class="page-venue">ECCV'22</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>70.9</td><td>71.7</td></tr>
+<tr><td>ACR <span class="page-venue">CVPR'23</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>71.9</td><td>71.9</td></tr>
+<tr><td>L2G <span class="page-venue">CVPR'22</span></td><td>ResNet38</td><td>V1</td><td>I+S</td><td>72.0</td><td>73.0</td></tr>
+<tr class="page-rule"><td>MCT <span class="page-venue">CVPR'22</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>71.9</td><td>71.6</td></tr>
+<tr><td>ACR+ViT <span class="page-venue">CVPR'23</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>72.4</td><td>72.4</td></tr>
+<tr><td>USAGE <span class="page-venue">ICCV'23</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>71.9</td><td>72.8</td></tr>
+<tr class="kit-ours"><td>Ours</td><td>ResNet38</td><td>V1</td><td>I</td><td><strong>74.1</strong></td><td><strong>73.2</strong></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+<!-- table-4:end -->
+      <p>On MS COCO 2014, CTI reaches 45.4% mIoU.</p>
+      <!-- table-5:start -->
+<figure class="page-table" id="table-5">
+<figcaption>Table 5. Comparison in mIoU (%) performance between the proposed method and the existing WSSS methods. Evaluation is conducted on MS-MOCO 2014 val set. Bold numbers represent the best results.</figcaption>
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th>Methods</th><th>Backbone</th><th>Seg.</th><th>Sup.</th><th>Val</th></tr>
+</thead>
+<tbody>
+<tr><td>IRNet <span class="page-venue">CVPR'19</span></td><td>ResNet50</td><td>V2</td><td>I</td><td>41.4</td></tr>
+<tr><td>ReCAM <span class="page-venue">CVPR'22</span></td><td>ResNet101</td><td>V2</td><td>I</td><td>42.9</td></tr>
+<tr><td>SIPE <span class="page-venue">CVPR'22</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>43.6</td></tr>
+<tr><td>RIB <span class="page-venue">NeurIPS'21</span></td><td>ResNet101</td><td>V2</td><td>I</td><td>43.8</td></tr>
+<tr><td>FPR <span class="page-venue">ICCV'23</span></td><td>ResNet101</td><td>V2</td><td>I</td><td>43.9</td></tr>
+<tr><td>L2G <span class="page-venue">ICCV'23</span></td><td>ResNet101</td><td>V2</td><td>I+S</td><td>44.2</td></tr>
+<tr><td>AEFT <span class="page-venue">ECCV'22</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>44.8</td></tr>
+<tr><td>ACR <span class="page-venue">CVPR'23</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>45.3</td></tr>
+<tr class="page-rule"><td>MCT <span class="page-venue">CVPR'22</span></td><td>ResNet38</td><td>V1</td><td>I</td><td>42.0</td></tr>
+<tr><td>USAGE <span class="page-venue">ICCV'23</span></td><td>ResNet101</td><td>V2</td><td>I</td><td>44.3</td></tr>
+<tr class="kit-ours"><td>Ours</td><td>ResNet101</td><td>V2</td><td>I</td><td><strong>45.4</strong></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+<!-- table-5:end -->
+      <h3>Ablations</h3>
+      <p>The background token gives a 2.9%p gain over the baseline, I-CTI adds 1.1%p, and with C-CTI the seeds reach 69.5%.</p>
+      <!-- table-1:start -->
+<figure class="page-table" id="table-1">
+<figcaption>Table 1. Ablation study on the PASCAL VOC 2012 train set. Bold numbers represent the best results. P: Precision, R: Recall.†: We re-implement the baseline for a fair comparison within our setting.</figcaption>
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th></th><th><i>ℒ</i><sub>bcam</sub></th><th><i>ℒ</i><sub>i-cti</sub></th><th><i>ℒ</i><sub>c-cti</sub></th><th>P(%)</th><th>R(%)</th><th>mIoU (%)</th></tr>
+</thead>
+<tbody>
+<tr><td>Baseline†</td><td></td><td></td><td></td><td>75.2</td><td>81.8</td><td>64.7</td></tr>
+<tr><td>(a)</td><td>✓</td><td></td><td></td><td>78.7</td><td>82.6</td><td>67.6</td></tr>
+<tr><td>(b)</td><td>✓</td><td>✓</td><td></td><td>79.0</td><td>83.7</td><td>68.7</td></tr>
+<tr><td>(c)</td><td>✓</td><td></td><td>✓</td><td>78.9</td><td>84.7</td><td>69.0</td></tr>
+<tr><td>(d)</td><td>✓</td><td>✓</td><td>✓</td><td>80.0</td><td>84.0</td><td>69.5</td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+<!-- table-1:end -->
+      <p>The infusion layer matters little: every <i>L</i><sub>1</sub> from 2 to 10 stays above the 64.7% baseline, and layer 3 is best.</p>
+      <!-- table-2:start -->
+<figure class="page-table" id="table-2">
+<figcaption>Table 2. The performance (mIoU,%) variation of the proposed method based on the infusion index <i>L</i><sub>1</sub>. Results consistently outperform the baseline, which is 64.7%. Peak performance, denoted in Bold, is observed at layer 3.</figcaption>
+<div class="kit-table-wrap">
+<table class="kit-table">
+<thead>
+<tr><th><i>L</i><sub>1</sub></th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr>
+</thead>
+<tbody>
+<tr><td>mIoU(%)</td><td>68.8</td><td><strong>69.5</strong></td><td>68.6</td><td>68.9</td><td>69.4</td><td>68.7</td><td>69.0</td><td>68.7</td><td>68.8</td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+<!-- table-2:end -->
+      <p>The baseline's class tokens are not well separated in the intermediate and late layers, while the class tokens of CTI stay well separated in all layers.</p>
+      <figure class="kit-figure">
+        <a href="media/fig4_tsne.png"><img src="media/fig4_tsne.png" alt="Fig. 4 of the paper: t-SNE of class tokens at layers 2, 7 and 11 for the baseline (top) and CTI (bottom), one colour per VOC class" loading="lazy" width="1139" height="809"></a>
+        <figcaption><!-- fig4-caption:start -->
+Fig. 4 of the paper. t-SNE comparison result between Baseline (top) and Ours (bottom). Class tokens <i>T</i><sup>i</sup><sub>cls</sub> in layer <i>i</i> ∈{2, 7, 11} are used for t-SNE and sampled from the PASCAL VOC 2012 train set (10,582 images). Only the class token existing in each image is sampled. Each class is represented with distinct colors and the color scheme follows the legend at the top.
+<!-- fig4-caption:end --></figcaption>
+      </figure>
+    </section>
+
+    <section class="kit-section kit-container" id="bibtex">
+      <h2>BibTeX</h2>
+      <div class="kit-bibtex">
+        <button class="kit-btn" data-copy="bibtex-text">Copy</button>
+        <!-- bibtex:start -->
+<pre id="bibtex-text">@inproceedings{yoon2024class,
+  title     = {Class Tokens Infusion for Weakly Supervised Semantic Segmentation},
+  author    = {Yoon, Sung-Hoon and Kwon, Hoyong and Kim, Hyeonseong and Yoon, Kuk-Jin},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {3595--3605},
+  year      = {2024}
+}</pre>
+<!-- bibtex:end -->
+      </div>
+    </section>
+
+    <section class="kit-section kit-container" id="acknowledgements">
+      <h2>Acknowledgements</h2>
+      <!-- acknowledgements:start -->
+<p>This research was supported by National Research Foundation of Korea (NRF) grant funded by the Korea government (MSIT) (NRF2022R1A2B5B03002636).</p>
+<!-- acknowledgements:end -->
+    </section>
+
+    <section class="kit-section kit-container" id="credits">
+      <h2>Data credits</h2>
+      <p>The images on this page (in the paper figures, the hero video and the viewer) are from PASCAL VOC 2012: M. Everingham, L. Van Gool, C. K. I. Williams, J. Winn and A. Zisserman, <i>The PASCAL Visual Object Classes (VOC) Challenge</i>, International Journal of Computer Vision, 2010. The VOC data includes images obtained from Flickr, used under the <a href="http://host.robots.ox.ac.uk/pascal/VOC/voc2012/">VOC terms</a> and the <a href="https://www.flickr.com/help/terms">Flickr terms of use</a>. The ground-truth masks are the VOC annotations; see <a href="licenses/README.md">licenses/README.md</a>.</p>
+    </section>
+  </main>
+
+  <footer class="kit-footer kit-container">
+    <p>CTI, CVPR 2024</p>
+  </footer>
+
+  <script type="module">
+    import { initPage } from "./kit/page.js";
+    import { mountExplore } from "./js/explore.js";
+    initPage();
+    const viewer = document.getElementById("explore-viewer");
+    fetch("data/examples.json")
+      .then((r) => r.json())
+      .then((data) => mountExplore(viewer, data))
+      .catch(() => viewer.replaceChildren(Object.assign(document.createElement("p"),
+        { className: "page-error", textContent: "The examples could not be loaded." })));
+  </script>
+</body>
+</html>
