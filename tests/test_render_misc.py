@@ -26,7 +26,7 @@ def test_redirects(site):
 
 def test_cv_pdfs_kept(site):
     pdfs = sorted((REPO / "public/assets/docs").glob("*.pdf"))
-    assert len(pdfs) == 6
+    assert len(pdfs) == 7
     for p in pdfs:
         assert (site / "assets/docs" / p.name).read_bytes() == p.read_bytes()
 
