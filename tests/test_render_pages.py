@@ -225,3 +225,12 @@ def test_lab_links(site):
     assert role.text == "Ph.D. candidate, KAIST Robotics Program"
     lab = '<a href="https://vi.kaist.ac.kr" target="_blank" rel="noopener">Visual Intelligence Lab (VILab)</a>'
     assert home.count("vi.kaist.ac.kr") == 1 and home.count('rel="noopener">VILab</a>, KAIST') == 1 and page(site, "cv").count(lab) == 2
+
+
+def test_advisor_links(site):
+    """The advisor's name links to their Google Scholar profile wherever the lab is linked."""
+    def hrefs(html):
+        return [a.attrs["href"] for a in find_all(html, "a") if a.text == "Kuk-Jin Yoon"]
+    url = "https://scholar.google.co.kr/citations?user=1NvBj_gAAAAJ&hl=en"
+    assert hrefs((site / "index.html").read_text(encoding="utf-8")) == [url]
+    assert hrefs(page(site, "cv")) == [url] * 2
