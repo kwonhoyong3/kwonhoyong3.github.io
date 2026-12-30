@@ -4,7 +4,7 @@ eyebrow: Ph.D. Candidate · KAIST
 job_title: Ph.D. Candidate   # JSON-LD jobTitle
 affiliation: KAIST          # JSON-LD affiliation
 role: "Robotics Program · [Visual Intelligence Lab (VILab)](https://vi.kaist.ac.kr)"
-lede: "Hi! I'm a second-year Ph.D. student at [VILab](https://vi.kaist.ac.kr), KAIST, advised by Prof. Kuk-Jin Yoon. My research focuses on reliably extracting semantic information from visual data across domains and modalities. Recently, I've become increasingly interested in egocentric vision for smart glasses."
+lede: "Hello! I'm a second-year Ph.D. student at [VILab](https://vi.kaist.ac.kr), KAIST, South Korea, advised by Prof. Kuk-Jin Yoon. I study how to reliably extract semantic information from visual data. Most of my work so far is on segmentation: learning from weak labels and adapting models at test time. These days I'm working on egocentric vision for smart glasses. Feel free to reach out anytime!"
 about: ""
 status: ""
 email: kwonhoyong3@kaist.ac.kr
