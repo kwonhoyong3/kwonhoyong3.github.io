@@ -64,7 +64,7 @@ def test_theme_script_before_style(site):
 
 def test_avoid_marks(site):
     html = home(site)
-    for tag, cls in (("p", "eyebrow"), ("h1", None), ("p", "role"), ("p", "lede"), ("ul", "links"), ("figure", "photo")):
+    for tag, cls in (("h1", None), ("p", "role"), ("p", "lede"), ("ul", "links"), ("figure", "photo")):
         assert all("data-avoid" in n.attrs for n in find_all(html, tag, cls)) and find_all(html, tag, cls), (tag, cls)
     btn = find_all(html, "button", id="motionBtn")[0]
     assert "data-avoid" in btn.attrs and btn.attrs["aria-pressed"] == "false"

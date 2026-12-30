@@ -30,7 +30,7 @@ def test_preprints_first_and_minimal(tmp_content_site):
     card = next(c for c in group.split('<article class="pub')[1:] if PREPRINT["title"] in c)
     assert "Preprint" in [b.text for b in find_all(card, "span", "badge")]
     assert find_all(card, "a")[0].attrs["href"] == "https://arxiv.org/abs/2601.00001"
-    assert [a.text for a in find_all(card, "a", "pill")] == ["arXiv"]
+    assert [a.text for a in find_all(card, "a", "res")] == ["arXiv"]
 
 
 def test_preprint_with_its_project_page(tmp_path):
@@ -62,7 +62,7 @@ def test_preprint_with_its_project_page(tmp_path):
     assert "<img" in card and 'class="venue"' not in card
     assert [b.text for b in find_all(card, "span", "badge")] == ["Preprint"]
     assert find_all(card, "a")[0].attrs["href"] == "https://zz.example.org/"
-    assert "arXiv" in [a.text for a in find_all(card, "a", "pill")]
+    assert "arXiv" in [a.text for a in find_all(card, "a", "res")]
 
 
 def _card(html, title):
@@ -100,7 +100,7 @@ def test_proceeding_pill(tmp_content_site):
              "links": {"paper": "https://example.org/p.pdf", "proceeding": "https://link.springer.com/chapter/1",
                        "supp": "https://example.org/s.pdf", "code": "https://github.com/x/y"}}
     card = _card(page(tmp_content_site(extra_papers=[paper]), "publications"), paper["title"])
-    assert [a.text for a in find_all(card, "a", "pill")] == ["Paper", "Proceeding", "Supp", "Code"]
+    assert [a.text for a in find_all(card, "a", "res")] == ["Paper", "Proceeding", "Supp", "Code"]
 
 
 def test_link_pills(site):
@@ -108,10 +108,16 @@ def test_link_pills(site):
     cards = html.split('<article class="pub">')[1:]
     def pills(prefix):
         c = next(c for c in cards if find_all(c, "h3")[0].text.startswith(prefix))
-        return [a.text for a in find_all(c, "a", "pill")]
+        return [a.text for a in find_all(c, "a", "res")]
     assert pills("Phase Concentration") == ["Paper", "Proceeding", "Supp", "Code"]
     assert pills("Diffusion-Guided") == ["Paper", "Proceeding", "Supp", "Code"]
     assert pills("DINOde") == ["Proceeding", "arXiv", "Code"]
+    assert pills("Multimodal Distribution") == ["Paper", "Supp", "arXiv", "Code", "Project page"]
+
+
+def test_topics_stay_whole(site):
+    html = page(site, "cv")
+    assert "semi / weakly / self-supervised learning," in [s.text for s in find_all(html, "span", "keep")]
 
 
 def test_real_preprints_show_their_year(site):
@@ -213,9 +219,9 @@ def test_ditta_card_opens_its_paper_while_its_page_is_off(site):
 
 
 def test_lab_links(site):
-    """The lab is linked in the Home intro and in the CV's Ph.D. and M.S. entries."""
+    """The lab is linked once in the Home intro and in the CV's Ph.D. and M.S. entries."""
     home = (site / "index.html").read_text(encoding="utf-8")
     role = find_all(home, "p", "role")[0]
-    assert role.text == "Robotics Program · Visual Intelligence Lab (VILab)"
+    assert role.text == "Ph.D. candidate, KAIST Robotics Program"
     lab = '<a href="https://vi.kaist.ac.kr" target="_blank" rel="noopener">Visual Intelligence Lab (VILab)</a>'
-    assert home.count(lab) == 1 and home.count('rel="noopener">VILab</a>, KAIST') == 1 and page(site, "cv").count(lab) == 2
+    assert home.count("vi.kaist.ac.kr") == 1 and home.count('rel="noopener">VILab</a>, KAIST') == 1 and page(site, "cv").count(lab) == 2

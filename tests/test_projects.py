@@ -34,21 +34,21 @@ def test_live_project_links_to_repo_path(tmp_content, tmp_path):
     content, pr = prep(tmp_content, tmp_path)
     make_project(pr, "DINOde")
     c = card(content, pr)
-    assert c.href == "/DINOde/" and c.dest == "Project page →" and not c.external
+    assert c.href == "/DINOde/" and c.dest == "Project page" and not c.external
 
 
 def test_not_live_falls_back_to_arxiv(tmp_content, tmp_path):
     content, pr = prep(tmp_content, tmp_path)
     make_project(pr, "DINOde", public=False)
     c = card(content, pr)
-    assert c.href == content.papers[0].links["arxiv"] and c.dest == "Paper ↗" and c.external
+    assert c.href == content.papers[0].links["arxiv"] and c.dest == "Paper" and c.external
 
 
 def test_missing_repo_folder_falls_back(tmp_content, tmp_path):
     content, pr = prep(tmp_content, tmp_path)
     pr.mkdir()
     assert read_project(pr, "DINOde") is None
-    assert card(content, pr).dest == "Paper ↗"
+    assert card(content, pr).dest == "Paper"
 
 
 def test_flipping_public_switches_card(tmp_content, tmp_path):
@@ -62,7 +62,7 @@ def test_flipping_public_switches_card(tmp_content, tmp_path):
 def test_external_project_page(tmp_content, tmp_path):
     content, pr = prep(tmp_content, tmp_path, external="https://andyj1.github.io/mdm/")
     c = card(content, pr)
-    assert (c.href, c.dest, c.external) == ("https://andyj1.github.io/mdm/", "Project page ↗", True)
+    assert (c.href, c.dest, c.external) == ("https://andyj1.github.io/mdm/", "Project page", True)
 
 
 def test_page_off_opens_the_paper(tmp_content, tmp_path):
@@ -72,7 +72,7 @@ def test_page_off_opens_the_paper(tmp_content, tmp_path):
         folder = make_project(pr, "DINOde")
         c = card(content, pr)
         assert c.href == content.papers[0].links["arxiv"]
-        assert c.dest == "Paper ↗" and c.external and c.thumbnail == folder / "thumb.png"
+        assert c.dest == "Paper" and c.external and c.thumbnail == folder / "thumb.png"
         content, pr = prep(tmp_content, tmp_path, external=external, page_off=False)
         assert card(content, pr).dest.startswith("Project page")
 
@@ -84,7 +84,7 @@ def test_preprint_card(tmp_content, tmp_path):
     content = load_content(root)
     c = card(content, tmp_path / "pages")
     assert c.href == "https://arxiv.org/abs/1" and c.thumbnail is None
-    assert c.dest == "arXiv ↗" and c.external
+    assert c.dest == "arXiv" and c.external
 
 
 def test_preprint_with_its_project_page(tmp_content, tmp_path):
@@ -98,7 +98,7 @@ def test_preprint_with_its_project_page(tmp_content, tmp_path):
     pr = tmp_path / "pages"
     make_project(pr, "Zz", venue="arXiv 2026", links={"paper": "https://arxiv.org/pdf/1"})
     c = card(content, pr)
-    assert (c.href, c.dest, c.external) == ("https://zz.example.org/", "Project page ↗", True)
+    assert (c.href, c.dest, c.external) == ("https://zz.example.org/", "Project page", True)
     assert c.thumbnail == pr / "Zz/Zz/thumb.png"
     assert (c.links["arxiv"], c.links["paper"]) == ("https://arxiv.org/abs/1", "https://arxiv.org/pdf/1")
     assert project_mismatches(content, pr) == []

@@ -88,12 +88,27 @@ def replace_tree(new: Path, out: Path) -> None:
         shutil.rmtree(old)
 
 
+def one_line(items, sep: str) -> Markup:
+    """Join items into running text; a line may break between items, never inside one."""
+    items = [str(i) for i in items]
+    ends = [sep] * (len(items) - 1) + [""]
+    return Markup(" ").join(Markup('<span class="keep">{}</span>').format(i + e) for i, e in zip(items, ends))
+
+
+def topics(items) -> Markup:
+    """Topics after the first lose their capital, unless they start with an acronym."""
+    items = [str(i) for i in items]
+    return one_line(items[:1] + [i if i[1:2].isupper() else i[:1].lower() + i[1:] for i in items[1:]], ",")
+
+
 def make_env(repo_root: Path) -> jinja2.Environment:
     env = jinja2.Environment(
         loader=jinja2.FileSystemLoader(Path(repo_root) / "templates"),
         autoescape=jinja2.select_autoescape(["html"]), keep_trailing_newline=True,
         trim_blocks=True, lstrip_blocks=True,
     )
+    env.filters["topics"] = topics
+    env.filters["one_line"] = one_line
     env.filters["inline"] = lambda text: Markup(inline_markup(text))    # **bold** and [text](url)
     return env
 

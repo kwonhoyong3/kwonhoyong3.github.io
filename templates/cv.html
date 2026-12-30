@@ -18,7 +18,7 @@
   </div>
   <section class="cv-sec">
     <h2>Research interests</h2>
-    <div class="chips">{% for i in cv.interests %}<span class="chip">{{ i }}</span>{% endfor %}</div>
+    <p class="topics">{{ cv.interests|topics }}</p>
   </section>
   <section class="cv-sec">
     <h2>Education</h2>
@@ -45,7 +45,7 @@
     <div>
       {% for role, items in cv.service %}
       <p class="role">{{ role }}</p>
-      <div class="chips">{% for i in items %}<span class="chip">{{ i }}</span>{% endfor %}</div>
+      <p class="topics">{{ items|one_line(";") }}</p>
       {% endfor %}
     </div>
   </section>

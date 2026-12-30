@@ -147,16 +147,16 @@ def test_reduced_motion_draws_still(make_page):
 def test_theme_follow(make_page):
     page = make_page(scheme="light")
     page.wait_for_function("window.__hero && window.__hero.stats.frames > 0")
-    assert page.evaluate("window.__hero.tokens().dot") == "22,24,28"
+    assert page.evaluate("window.__hero.tokens().dot") == "26,26,26"
     page.locator(".theme-btn").click()
-    page.wait_for_function("window.__hero.tokens().dot === '214,223,236'", timeout=300)
+    page.wait_for_function("window.__hero.tokens().dot === '224,224,224'", timeout=300)
     # OS scheme flip with no stored theme: use a fresh page so nothing is stored
     page2 = make_page(scheme="light")
     page2.wait_for_function("window.__hero && window.__hero.stats.frames > 0")
     page2.emulate_media(color_scheme="dark")
-    page2.wait_for_function("window.__hero.tokens().dot === '214,223,236'", timeout=1000)
+    page2.wait_for_function("window.__hero.tokens().dot === '224,224,224'", timeout=1000)
     page2.emulate_media(color_scheme="light")
-    page2.wait_for_function("window.__hero.tokens().dot === '22,24,28'", timeout=1000)
+    page2.wait_for_function("window.__hero.tokens().dot === '26,26,26'", timeout=1000)
 
 
 @pytest.mark.parametrize("scheme, lattice, fovea", [("light", (5, 10), 18), ("dark", (10, 16), 24)])

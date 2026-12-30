@@ -47,10 +47,10 @@ python3 -m http.server --bind 127.0.0.1 -d .preview 8000   # serve the preview t
 
 A paper with its own project page names its repo in `publications.yaml` (`repo: <Repo>`). The build reads `../<Repo>/<Repo>/project.json` from the sibling page repos next to this one; `--pages-root DIR` points it at another folder that holds them (the tests use an empty one).
 
-- No `project.json` yet, or `public: false`: the card uses `publications.yaml` alone and opens the paper ("Paper ↗").
-- `public: true`: the card links to `/<Repo>/` ("Project page →") and uses that page's thumbnail and its paper, arXiv, code and video links.
+- No `project.json` yet, or `public: false`: the card uses `publications.yaml` alone and opens the paper and shows no destination label.
+- `public: true`: the card links to `/<Repo>/` (labelled "Project page") and uses that page's thumbnail and its paper, arXiv, code and video links.
 - A link set to `null` in `publications.yaml` (for example `paper: null`) never gets a button, even when the project page has that link.
-- A page hosted elsewhere (its own organization) also needs `external: <URL>`; the card then opens that URL ("Project page ↗").
+- A page hosted elsewhere (its own organization) also needs `external: <URL>`; the card then opens that URL (labelled "Project page").
 - `page_off: true` switches a project page off while it is down: the card opens the paper instead, and keeps the thumbnail and links. Delete the line once the page is back.
 - An accepted paper with nothing public yet may have no `links` and no `thumbnail`: the card shows title, authors and venue, and opens nothing. It cannot be `selected`, and once it has a link it needs a thumbnail.
 - Either way, the title and venue in `project.json` must match `publications.yaml`, or the build reports `project-mismatch`. A preprint has no venue here, so only its title is compared.
